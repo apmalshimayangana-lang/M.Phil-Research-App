@@ -1,0 +1,1581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MPhil Research Manager</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d0f14;--surface:#13161e;--surface2:#1a1e29;--surface3:#1f2435;
+  --border:#252a38;--border2:#2e3548;
+  --accent:#5b8af5;--accent2:#a78bfa;--accent3:#34d399;--accent4:#fb923c;--accent5:#f472b6;
+  --text:#e8eaf0;--text2:#8890a8;--text3:#555e78;--danger:#f87171;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'DM Mono',monospace;background:var(--bg);color:var(--text);min-height:100vh;overflow:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(91,138,245,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(91,138,245,0.025) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0;}
+.app{position:relative;z-index:1;display:flex;flex-direction:column;height:100vh;}
+
+/* HEADER */
+header{padding:0 28px;height:54px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);background:rgba(13,15,20,.95);backdrop-filter:blur(12px);flex-shrink:0;}
+.logo{display:flex;align-items:center;gap:10px;}
+.logo-dot{width:28px;height:28px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px;}
+.logo h1{font-family:'Syne',sans-serif;font-size:15px;font-weight:800;letter-spacing:-.3px;}
+.logo span{color:var(--accent);}
+.hstats{display:flex;align-items:center;gap:10px;font-size:10px;color:var(--text3);}
+.hstat{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:3px 11px;}
+.hstat b{color:var(--accent);font-weight:600;}
+
+.layout{display:flex;flex:1;overflow:hidden;min-height:0;}
+
+/* SIDEBAR */
+.sidebar{width:236px;border-right:1px solid var(--border);background:var(--surface);display:flex;flex-direction:column;flex-shrink:0;overflow:hidden;}
+.sb-top{padding:14px 10px 6px;}
+.pb-wrap{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:11px 12px;}
+.pb-label{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;}
+.pbar{height:3px;background:var(--border);border-radius:2px;overflow:hidden;margin-bottom:5px;}
+.pbar-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:2px;transition:width .4s;}
+.pbar-text{display:flex;justify-content:space-between;font-size:9px;color:var(--text3);}
+.sb-scroll{flex:1;overflow-y:auto;padding:4px 6px 12px;}
+.sb-scroll::-webkit-scrollbar{width:3px;}
+.sb-scroll::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+.sb-lbl{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);padding:8px 8px 4px;}
+.ni{display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:7px;cursor:pointer;transition:all .15s;color:var(--text2);font-size:11px;border:1px solid transparent;margin-bottom:1px;}
+.ni:hover{background:var(--surface2);color:var(--text);}
+.ni.active{background:rgba(91,138,245,.12);color:var(--accent);border-color:rgba(91,138,245,.2);}
+.ni-icon{font-size:13px;width:16px;text-align:center;flex-shrink:0;}
+.ni-badge{margin-left:auto;background:var(--surface2);color:var(--text3);border-radius:20px;padding:1px 7px;font-size:9px;white-space:nowrap;}
+.ni.active .ni-badge{background:rgba(91,138,245,.2);color:var(--accent);}
+.ndivider{height:1px;background:var(--border);margin:5px 0;}
+/* folder sub-items */
+.ni-folder{padding-left:32px;font-size:10px;}
+.ni-folder .ni-icon{font-size:11px;}
+
+/* MAIN */
+.main{flex:1;overflow:hidden;display:flex;flex-direction:column;min-height:0;min-width:0;}
+.page{display:none;flex:1;overflow:hidden;flex-direction:column;min-height:0;}
+.page.active{display:flex;}
+.pscroll{flex:1;overflow-y:auto;padding:26px 34px;}
+.pscroll::-webkit-scrollbar{width:5px;}
+.pscroll::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+
+.ph{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:22px;padding-bottom:16px;border-bottom:1px solid var(--border);}
+.pt{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;letter-spacing:-.8px;}
+.pt span{color:var(--accent);}
+.psub{font-size:10px;color:var(--text3);margin-top:4px;}
+.pact{display:flex;gap:7px;align-items:center;flex-wrap:wrap;}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:7px;font-family:'DM Mono',monospace;font-size:11px;font-weight:500;cursor:pointer;transition:all .15s;border:1px solid transparent;}
+.btn-primary{background:var(--accent);color:#fff;}
+.btn-primary:hover{background:#4a79e4;transform:translateY(-1px);}
+.btn-ghost{background:transparent;color:var(--text2);border-color:var(--border);}
+.btn-ghost:hover{background:var(--surface2);color:var(--text);}
+.btn-success{background:rgba(52,211,153,.15);color:var(--accent3);border-color:rgba(52,211,153,.3);}
+.btn-success:hover{background:rgba(52,211,153,.25);}
+.btn-danger{background:transparent;color:var(--danger);border-color:rgba(248,113,113,.3);padding:4px 9px;font-size:10px;}
+.btn-danger:hover{background:rgba(248,113,113,.1);}
+.btn-sm{padding:4px 10px;font-size:10px;}
+.btn-xs{padding:3px 8px;font-size:9px;}
+
+/* STATS */
+.stats-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px;margin-bottom:22px;}
+.sc{background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:12px 14px;}
+.sv{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;margin-bottom:2px;background:linear-gradient(135deg,var(--c1,var(--accent)),var(--c2,var(--accent2)));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.sl{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;}
+
+/* FOLDER CARDS */
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:11px;margin-bottom:22px;}
+.fc{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:15px;cursor:pointer;transition:all .2s;position:relative;overflow:hidden;}
+.fc::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--fcolor,var(--accent));}
+.fc:hover{border-color:var(--fcolor,var(--accent));background:var(--surface2);transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.3);}
+.fc-icon{font-size:22px;margin-bottom:7px;}
+.fc-name{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;margin-bottom:3px;}
+.fc-meta{font-size:9px;color:var(--text3);}
+.fc-badge{position:absolute;top:10px;right:10px;background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:1px 7px;font-size:9px;color:var(--text3);}
+
+/* PAPER FOLDERS (cluster folders) */
+.cluster-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-bottom:20px;}
+.cluster-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:15px;cursor:pointer;transition:all .2s;position:relative;overflow:hidden;}
+.cluster-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--cc,#5b8af5);}
+.cluster-card:hover{border-color:var(--cc,#5b8af5);background:var(--surface2);transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.3);}
+.cluster-card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+.cluster-name{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;}
+.cluster-count{font-size:10px;color:var(--text3);}
+.cluster-desc{font-size:10px;color:var(--text3);margin-bottom:8px;}
+.cluster-prog{height:2px;background:var(--border);border-radius:2px;overflow:hidden;}
+.cluster-prog-fill{height:100%;background:var(--cc,#5b8af5);border-radius:2px;transition:width .3s;}
+.cluster-actions{display:flex;gap:5px;margin-top:8px;}
+
+/* BREADCRUMB */
+.breadcrumb{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--text3);margin-bottom:16px;flex-wrap:wrap;}
+.bc-item{cursor:pointer;padding:2px 0;}
+.bc-item:hover{color:var(--accent);}
+.bc-sep{color:var(--text3);}
+.bc-current{color:var(--text);}
+
+/* PAPER ROW */
+.papers-list{display:flex;flex-direction:column;gap:7px;}
+.paper-row{display:flex;align-items:stretch;border:1px solid var(--border);border-radius:9px;background:var(--surface);overflow:hidden;transition:all .15s;}
+.paper-row:hover{border-color:rgba(91,138,245,.3);background:var(--surface2);}
+.paper-row.done{border-color:rgba(52,211,153,.3);background:rgba(52,211,153,.03);}
+.pr-check{width:48px;display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer;border-right:1px solid var(--border);transition:background .15s;}
+.pr-check:hover{background:rgba(52,211,153,.08);}
+.pr-ring{width:22px;height:22px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:10px;color:transparent;transition:all .2s;}
+.paper-row.done .pr-ring{background:var(--accent3);border-color:var(--accent3);color:#fff;}
+.pr-body{flex:1;padding:11px 14px;min-width:0;}
+.pr-title{font-size:12px;font-weight:500;line-height:1.4;margin-bottom:3px;}
+.paper-row.done .pr-title{color:var(--text3);text-decoration:line-through;}
+.pr-meta{font-size:10px;color:var(--text3);margin-bottom:5px;}
+.pr-tags{display:flex;gap:4px;flex-wrap:wrap;}
+.pr-ann{font-size:9px;color:var(--accent2);margin-top:4px;}
+.pr-folder-tag{font-size:9px;color:var(--accent4);margin-top:3px;}
+.pr-actions{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:9px 11px;flex-shrink:0;border-left:1px solid var(--border);}
+.tag{display:inline-flex;align-items:center;padding:2px 7px;border-radius:20px;font-size:9px;font-weight:600;}
+.tag-blue{background:rgba(91,138,245,.15);color:var(--accent);}
+.tag-green{background:rgba(52,211,153,.15);color:var(--accent3);}
+.tag-orange{background:rgba(251,146,60,.15);color:var(--accent4);}
+.tag-purple{background:rgba(167,139,250,.15);color:var(--accent2);}
+.tag-pink{background:rgba(244,114,182,.15);color:var(--accent5);}
+
+/* UPLOAD ZONE */
+.uz{border:2px dashed var(--border);border-radius:10px;padding:24px;text-align:center;transition:all .2s;cursor:pointer;margin-bottom:16px;background:var(--surface);}
+.uz:hover,.uz.dragover{border-color:var(--accent);background:rgba(91,138,245,.04);}
+.uz-icon{font-size:26px;margin-bottom:6px;}
+.uz-text{font-size:12px;color:var(--text2);margin-bottom:2px;}
+.uz-hint{font-size:10px;color:var(--text3);}
+input[type="file"]{display:none;}
+
+/* READER */
+.reader-wrap{display:flex;flex:1;overflow:hidden;min-height:0;}
+.reader-pdf{flex:1;display:flex;flex-direction:column;border-right:1px solid var(--border);min-width:0;min-height:0;}
+.reader-pdf-header{padding:10px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;background:var(--surface);flex-shrink:0;}
+.reader-pdf-title{font-size:11px;font-weight:500;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.reader-pdf-body{flex:1;overflow:hidden;background:#1a1d28;position:relative;min-height:0;}
+.reader-pdf-body iframe{position:absolute;inset:0;width:100%;height:100%;border:none;display:block;}
+.reader-pdf-body embed{position:absolute;inset:0;width:100%;height:100%;display:block;border:none;}
+.reader-pdf-body object{position:absolute;inset:0;width:100%;height:100%;display:block;border:none;}
+.no-pdf{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:var(--text3);gap:10px;}
+.no-pdf-icon{font-size:44px;opacity:.4;}
+.no-pdf-text{font-size:11px;text-align:center;line-height:1.7;}
+.no-pdf .btn{font-size:11px;}
+
+.reader-ann{width:390px;display:flex;flex-direction:column;background:var(--surface);flex-shrink:0;}
+.ann-header{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.ann-title{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;}
+.ann-body{flex:1;overflow-y:auto;padding:14px 16px;}
+.ann-body::-webkit-scrollbar{width:4px;}
+.ann-body::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+.ann-field{margin-bottom:14px;}
+.ann-lbl{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:1.2px;margin-bottom:5px;display:flex;align-items:center;gap:5px;}
+.ann-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0;}
+.ann-input,.ann-ta{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:8px 10px;color:var(--text);font-family:'DM Mono',monospace;font-size:11px;outline:none;transition:border-color .15s;line-height:1.7;}
+.ann-input:focus,.ann-ta:focus{border-color:var(--accent);}
+.ann-input::placeholder,.ann-ta::placeholder{color:var(--text3);}
+.ann-ta{min-height:80px;resize:vertical;}
+.ann-ta.tall{min-height:110px;}
+.ann-tasks{display:flex;flex-direction:column;gap:4px;margin-top:5px;}
+.ann-task{display:flex;align-items:flex-start;gap:7px;padding:6px 9px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;font-size:10px;cursor:pointer;transition:all .15s;}
+.ann-task:hover{border-color:rgba(91,138,245,.3);}
+.ann-task.done{background:rgba(52,211,153,.06);border-color:rgba(52,211,153,.2);}
+.ann-task-check{width:14px;height:14px;border-radius:3px;border:1.5px solid var(--border);flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;font-size:8px;color:transparent;transition:all .2s;}
+.ann-task.done .ann-task-check{background:var(--accent3);border-color:var(--accent3);color:#fff;}
+.ann-task-lbl{flex:1;line-height:1.5;color:var(--text2);}
+.ann-task.done .ann-task-lbl{color:var(--text3);text-decoration:line-through;}
+.done-banner{background:rgba(52,211,153,.08);border:1px solid rgba(52,211,153,.3);border-radius:7px;padding:10px 12px;margin-bottom:12px;display:flex;align-items:center;gap:8px;font-size:10px;color:var(--accent3);}
+
+/* TIMELINE */
+.timeline{position:relative;padding-left:24px;}
+.timeline::before{content:'';position:absolute;left:6px;top:0;bottom:0;width:2px;background:linear-gradient(to bottom,var(--accent),var(--accent2),var(--accent3));opacity:.25;border-radius:2px;}
+.tlb{position:relative;}
+.tl-dot{position:absolute;left:-21px;top:15px;width:10px;height:10px;border-radius:50%;background:var(--surface2);border:2px solid var(--border);transition:all .2s;}
+.tlb.done .tl-dot{background:var(--accent3);border-color:var(--accent3);}
+.tl-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin-bottom:9px;transition:all .15s;}
+.tl-card:hover{border-color:rgba(91,138,245,.2);}
+.tlb.done .tl-card{border-color:rgba(52,211,153,.2);background:rgba(52,211,153,.025);}
+.tl-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;flex-wrap:wrap;gap:5px;}
+.tl-name{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;display:flex;align-items:center;gap:6px;}
+.tl-period{font-size:9px;color:var(--accent4);background:rgba(251,146,60,.1);border:1px solid rgba(251,146,60,.2);padding:2px 8px;border-radius:20px;}
+.tl-desc{font-size:10px;color:var(--text2);line-height:1.7;margin-bottom:7px;}
+.tl-tasks{display:flex;flex-direction:column;gap:3px;}
+.tl-task{display:flex;gap:6px;font-size:10px;color:var(--text3);line-height:1.5;}
+.tl-task::before{content:'→';color:var(--accent);flex-shrink:0;}
+.tl-toggle{width:19px;height:19px;border-radius:50%;border:2px solid var(--border);background:transparent;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;color:transparent;font-size:9px;flex-shrink:0;}
+.tlb.done .tl-toggle{background:var(--accent3);border-color:var(--accent3);color:#fff;}
+
+/* RL */
+.rl-sec{margin-bottom:20px;}
+.rl-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;padding-bottom:7px;border-bottom:1px solid var(--border);}
+.rl-name{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;}
+
+/* TOPICS */
+.tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:11px;margin-bottom:20px;}
+.tc{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:15px;}
+.tc-head{display:flex;align-items:center;gap:8px;margin-bottom:9px;}
+.tc-icon{font-size:19px;}
+.tc-name{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;}
+.tc-sub{font-size:9px;color:var(--text3);margin-top:2px;}
+.tc-items{display:flex;flex-direction:column;gap:4px;}
+.tci{display:flex;align-items:flex-start;gap:7px;font-size:10px;color:var(--text2);cursor:pointer;padding:4px 7px;border-radius:5px;transition:all .15s;line-height:1.5;}
+.tci:hover{background:var(--surface2);}
+.tci.done{color:var(--text3);text-decoration:line-through;}
+.tci-box{width:13px;height:13px;border-radius:3px;border:1.5px solid var(--border);flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;font-size:7px;color:transparent;transition:all .2s;}
+.tci.done .tci-box{background:var(--accent2);border-color:var(--accent2);color:#fff;}
+
+/* NOTES CARD */
+.nc{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-top:14px;}
+.nc-header{padding:9px 13px;border-bottom:1px solid var(--border);font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;}
+.nc textarea{width:100%;min-height:100px;background:transparent;border:none;color:var(--text);font-family:'DM Mono',monospace;font-size:11px;padding:11px 13px;resize:vertical;outline:none;line-height:1.8;}
+.nc textarea::placeholder{color:var(--text3);}
+
+/* MODAL */
+.mo{position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(4px);z-index:200;display:none;align-items:center;justify-content:center;}
+.mo.active{display:flex;}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:22px;width:460px;max-width:94vw;max-height:90vh;overflow-y:auto;}
+.modal-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:800;margin-bottom:15px;}
+.fg2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.fg3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
+.form-group{margin-bottom:11px;}
+.form-label{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;display:block;}
+.form-input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:8px 11px;color:var(--text);font-family:'DM Mono',monospace;font-size:11px;outline:none;transition:border-color .15s;}
+.form-input:focus{border-color:var(--accent);}
+.form-input::placeholder{color:var(--text3);}
+textarea.form-input{min-height:70px;resize:vertical;line-height:1.7;}
+.form-select{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:8px 11px;color:var(--text);font-family:'DM Mono',monospace;font-size:11px;outline:none;cursor:pointer;}
+.form-select:focus{border-color:var(--accent);}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;}
+
+/* COLOR SWATCHES */
+.color-swatches{display:flex;gap:7px;flex-wrap:wrap;margin-top:4px;}
+.color-swatch{width:22px;height:22px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:all .15s;}
+.color-swatch.selected{border-color:#fff;transform:scale(1.15);}
+
+/* EMPTY */
+.empty-state{text-align:center;padding:44px 20px;color:var(--text3);}
+.empty-icon{font-size:38px;margin-bottom:9px;}
+.empty-p{font-size:11px;line-height:1.7;}
+
+/* TOAST */
+.toast{position:fixed;bottom:18px;right:18px;background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:9px 15px;font-size:11px;color:var(--text);z-index:300;transform:translateY(70px);opacity:0;transition:all .3s cubic-bezier(.34,1.56,.64,1);display:flex;align-items:center;gap:7px;}
+.toast.show{transform:translateY(0);opacity:1;}
+
+/* FOLDER COLOR STRIP */
+.fcolor-strip{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px;}
+.fcs{width:20px;height:20px;border-radius:4px;cursor:pointer;border:2px solid transparent;transition:all .15s;flex-shrink:0;}
+.fcs.sel{border-color:#fff;transform:scale(1.1);}
+
+/* FULLSCREEN PDF OVERLAY */
+.fs-overlay{position:fixed;inset:0;background:rgba(0,0,0,.96);z-index:500;display:none;flex-direction:column;}
+.fs-overlay.active{display:flex;}
+.fs-bar{height:48px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;padding:0 16px;flex-shrink:0;}
+.fs-title{flex:1;font-size:12px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.fs-body{flex:1;overflow:hidden;background:#111;position:relative;}
+.fs-body embed{width:100%;height:100%;display:block;border:none;}
+.fs-hint{font-size:10px;color:var(--text3);margin-left:auto;}
+
+/* DOCUMENT EDITOR */
+.doc-toolbar{padding:8px 14px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex-shrink:0;}
+.doc-toolbar-group{display:flex;gap:3px;align-items:center;padding-right:8px;border-right:1px solid var(--border);margin-right:2px;}
+.doc-toolbar-group:last-child{border-right:none;}
+.tb-btn{width:28px;height:28px;border-radius:5px;border:1px solid transparent;background:transparent;color:var(--text2);cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;transition:all .12s;font-family:'DM Mono',monospace;}
+.tb-btn:hover{background:var(--surface2);color:var(--text);border-color:var(--border);}
+.tb-btn.active{background:rgba(91,138,245,.2);color:var(--accent);border-color:rgba(91,138,245,.3);}
+.tb-select{background:var(--surface2);border:1px solid var(--border);border-radius:5px;color:var(--text);font-family:'DM Mono',monospace;font-size:10px;padding:3px 7px;cursor:pointer;height:28px;outline:none;}
+.tb-select:focus{border-color:var(--accent);}
+.doc-page-wrap{flex:1;overflow-y:auto;background:#1a1d28;display:flex;justify-content:center;padding:28px 20px;}
+.doc-page-wrap::-webkit-scrollbar{width:5px;}
+.doc-page-wrap::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+.doc-page{background:#fff;color:#1a1a2e;width:100%;max-width:760px;min-height:900px;border-radius:4px;padding:60px 72px;box-shadow:0 4px 32px rgba(0,0,0,.5);outline:none;font-size:13px;line-height:1.85;font-family:Georgia,serif;}
+.doc-page:focus{box-shadow:0 4px 32px rgba(0,0,0,.5),0 0 0 2px rgba(91,138,245,.4);}
+.doc-page h1,.doc-page h2,.doc-page h3{color:#1a1a2e;}
+.doc-page[data-placeholder]:empty::before{content:attr(data-placeholder);color:#aaa;pointer-events:none;}
+.doc-statusbar{padding:4px 14px;background:var(--surface);border-top:1px solid var(--border);font-size:9px;color:var(--text3);display:flex;gap:16px;flex-shrink:0;}
+
+/* SPREADSHEET */
+.sheet-toolbar{padding:6px 12px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;flex-shrink:0;flex-wrap:wrap;}
+.sheet-formula-bar{padding:4px 12px;background:var(--surface2);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.sheet-cell-ref{width:64px;background:var(--surface);border:1px solid var(--border);border-radius:4px;color:var(--text);font-family:'DM Mono',monospace;font-size:10px;padding:3px 7px;outline:none;text-align:center;}
+.sheet-formula-input{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:4px;color:var(--text);font-family:'DM Mono',monospace;font-size:10px;padding:3px 8px;outline:none;}
+.sheet-formula-input:focus,.sheet-cell-ref:focus{border-color:var(--accent);}
+.sheet-wrap{flex:1;overflow:auto;background:var(--bg);}
+.sheet-wrap::-webkit-scrollbar{width:6px;height:6px;}
+.sheet-wrap::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+.sheet-table{border-collapse:collapse;min-width:100%;}
+.sheet-table th{background:var(--surface);color:var(--text3);font-size:9px;font-weight:600;text-align:center;padding:0;width:80px;height:24px;border:1px solid var(--border);position:sticky;top:0;z-index:2;letter-spacing:.5px;user-select:none;}
+.sheet-table th.row-header{width:44px;position:sticky;left:0;z-index:3;background:var(--surface);}
+.sheet-table td{border:1px solid var(--border2);height:26px;padding:0;position:relative;min-width:80px;}
+.sheet-table td.row-num{background:var(--surface);color:var(--text3);font-size:9px;text-align:center;padding:0 6px;position:sticky;left:0;z-index:1;width:44px;user-select:none;}
+.sheet-table td.selected{background:rgba(91,138,245,.12)!important;outline:2px solid var(--accent);outline-offset:-1px;z-index:1;}
+.sheet-table td.in-selection{background:rgba(91,138,245,.07);}
+.sheet-cell-input{width:100%;height:100%;border:none;background:transparent;color:var(--text);font-family:'DM Mono',monospace;font-size:11px;padding:0 5px;outline:none;}
+.sheet-cell-input:focus{background:rgba(91,138,245,.08);}
+.sheet-tabs{height:30px;background:var(--surface);border-top:1px solid var(--border);display:flex;align-items:center;padding:0 8px;gap:4px;flex-shrink:0;}
+.sheet-tab{padding:4px 14px;border-radius:4px 4px 0 0;font-size:10px;cursor:pointer;border:1px solid transparent;border-bottom:none;color:var(--text2);transition:all .15s;}
+.sheet-tab.active{background:var(--bg);color:var(--accent);border-color:var(--border);}
+.sheet-tab:hover:not(.active){background:var(--surface2);}
+</style>
+</head>
+<body>
+<div class="app">
+
+<header>
+  <div class="logo">
+    <div class="logo-dot">📘</div>
+    <h1>M.<span>Phil</span> Research</h1>
+  </div>
+  <div class="hstats">
+    <div class="hstat">Papers: <b id="hPapers">0</b></div>
+    <div class="hstat">Study: <b id="hStudy">0%</b></div>
+    <div class="hstat">Phases: <b id="hPhases">0/7</b></div>
+  </div>
+</header>
+
+<div class="layout">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-top">
+    <div class="pb-wrap">
+      <div class="pb-label">Overall Progress</div>
+      <div class="pbar"><div class="pbar-fill" id="pbarFill" style="width:0%"></div></div>
+      <div class="pbar-text"><span id="pbarLbl">0/7 phases</span><span id="pbarPct">0%</span></div>
+    </div>
+  </div>
+  <div class="sb-scroll">
+    <div class="sb-lbl">Main</div>
+    <div class="ni active" data-page="overview" onclick="nav('overview')"><span class="ni-icon">🏠</span>Overview</div>
+    <div class="ni" data-page="timeline" onclick="nav('timeline')"><span class="ni-icon">🗓️</span>Timeline<span class="ni-badge" id="nb-tl">0/7</span></div>
+    <div class="ndivider"></div>
+    <div class="sb-lbl">Papers</div>
+    <div class="ni" data-page="mypapers" onclick="nav('mypapers')"><span class="ni-icon">📄</span>My Papers<span class="ni-badge" id="nb-mp">0</span></div>
+    <div class="ni" data-page="readinglist" onclick="nav('readinglist')"><span class="ni-icon">📖</span>Reading List<span class="ni-badge" id="nb-rl">0</span></div>
+    <div id="sidebarFolders"></div>
+    <div class="ndivider"></div>
+    <div class="sb-lbl">Study & Research</div>
+    <div class="ni" data-page="studytopics" onclick="nav('studytopics')"><span class="ni-icon">🧠</span>Study Topics<span class="ni-badge" id="nb-st">0%</span></div>
+    <div class="ni" data-page="datasets" onclick="nav('datasets')"><span class="ni-icon">🧪</span>Datasets<span class="ni-badge" id="nb-ds">4</span></div>
+    <div class="ni" data-page="experiments" onclick="nav('experiments')"><span class="ni-icon">🤖</span>Experiments<span class="ni-badge" id="nb-exp">0</span></div>
+    <div class="ni" data-page="notes" onclick="nav('notes')"><span class="ni-icon">📝</span>Notes</div>
+    <div class="ndivider"></div>
+    <div class="sb-lbl">Tools</div>
+    <div class="ni" data-page="doceditor" onclick="nav('doceditor')"><span class="ni-icon">📝</span>Document Editor</div>
+    <div class="ni" data-page="spreadsheet" onclick="nav('spreadsheet')"><span class="ni-icon">📊</span>Spreadsheet</div>
+  </div>
+</aside>
+
+<main class="main">
+
+<!-- ══ OVERVIEW ══ -->
+<div class="page active" id="page-overview">
+  <div class="pscroll">
+    <div class="ph">
+      <div><div class="pt">Research <span>Dashboard</span></div><div class="psub">M.Phil · MASLD · AI Biomarkers · Wearables</div></div>
+    </div>
+    <div class="stats-row">
+      <div class="sc"><div class="sv" style="--c1:#5b8af5;--c2:#a78bfa" id="sv-ph">0%</div><div class="sl">Phases</div></div>
+      <div class="sc"><div class="sv" style="--c1:#34d399;--c2:#5b8af5" id="sv-pa">0</div><div class="sl">Papers Read</div></div>
+      <div class="sc"><div class="sv" style="--c1:#fb923c;--c2:#f472b6" id="sv-st">0%</div><div class="sl">Study</div></div>
+      <div class="sc"><div class="sv" style="--c1:#a78bfa;--c2:#f472b6" id="sv-ex">0</div><div class="sl">Experiments</div></div>
+      <div class="sc"><div class="sv" style="--c1:#34d399;--c2:#a78bfa" id="sv-fo">0</div><div class="sl">Folders</div></div>
+      <div class="sc"><div class="sv" style="--c1:#fb923c;--c2:#5b8af5" id="sv-an">0</div><div class="sl">Annotated</div></div>
+    </div>
+    <div class="fg">
+      <div class="fc" style="--fcolor:#5b8af5" onclick="nav('mypapers')"><div class="fc-badge" id="fc-mp">0 papers</div><div class="fc-icon">📄</div><div class="fc-name">My Papers</div><div class="fc-meta">Upload · Read · Annotate</div></div>
+      <div class="fc" style="--fcolor:#a78bfa" onclick="nav('mypapers')" id="fc-folders-card"><div class="fc-badge" id="fc-fo">0 folders</div><div class="fc-icon">📁</div><div class="fc-name">Paper Folders</div><div class="fc-meta">Cluster by topic</div></div>
+      <div class="fc" style="--fcolor:#fb923c" onclick="nav('timeline')"><div class="fc-icon">🗓️</div><div class="fc-name">Timeline</div><div class="fc-meta">18-month roadmap</div></div>
+      <div class="fc" style="--fcolor:#34d399" onclick="nav('readinglist')"><div class="fc-badge" id="fc-rl">20 papers</div><div class="fc-icon">📖</div><div class="fc-name">Reading List</div><div class="fc-meta">Curated · prioritised</div></div>
+      <div class="fc" style="--fcolor:#a78bfa" onclick="nav('studytopics')"><div class="fc-icon">🧠</div><div class="fc-name">Study Topics</div><div class="fc-meta">Python · ML · HRV</div></div>
+      <div class="fc" style="--fcolor:#f472b6" onclick="nav('experiments')"><div class="fc-badge" id="fc-ex">0 logs</div><div class="fc-icon">🤖</div><div class="fc-name">Experiments</div><div class="fc-meta">Models · metrics</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MY PAPERS ══ -->
+<div class="page" id="page-mypapers">
+  <div class="pscroll">
+    <div id="myPapersHeader"></div>
+    <div id="myPapersContent"></div>
+  </div>
+</div>
+
+<!-- ══ PAPER READER ══ -->
+<div class="page" id="page-reader">
+  <div class="reader-wrap">
+    <div class="reader-pdf">
+      <div class="reader-pdf-header">
+        <button class="btn btn-ghost btn-sm" id="readerBackBtn" onclick="readerBack()">← Back</button>
+        <div class="reader-pdf-title" id="readerTitle">Paper</div>
+        <button class="btn btn-ghost btn-sm" onclick="openFullscreen()" title="Fullscreen PDF">⛶ Fullscreen</button>
+        <button class="btn btn-sm" id="readerDoneBtn" onclick="markCurrentDone()">✓ Mark Done</button>
+      </div>
+      <div class="reader-pdf-body" id="readerBody">
+        <div class="no-pdf"><div class="no-pdf-icon">📄</div><div class="no-pdf-text">No PDF attached.</div></div>
+      </div>
+    </div>
+    <div class="reader-ann">
+      <div class="ann-header">
+        <div class="ann-title">📝 Annotation Sheet</div>
+        <button class="btn btn-primary btn-sm" onclick="saveAnnotation()">Save</button>
+      </div>
+      <div class="ann-body" id="annBody"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ READING LIST ══ -->
+<div class="page" id="page-readinglist">
+  <div class="pscroll">
+    <div class="ph">
+      <div><div class="pt">Reading <span>List</span></div><div class="psub">20 curated papers — tick when read</div></div>
+      <button class="btn btn-primary" onclick="openModal('reading')">＋ Add Paper</button>
+    </div>
+    <div id="rlContainer"></div>
+  </div>
+</div>
+
+<!-- ══ TIMELINE ══ -->
+<div class="page" id="page-timeline">
+  <div class="pscroll">
+    <div class="ph"><div><div class="pt">Research <span>Roadmap</span></div><div class="psub">18-month plan · tick phases complete</div></div></div>
+    <div class="timeline" id="timelineEl"></div>
+  </div>
+</div>
+
+<!-- ══ STUDY TOPICS ══ -->
+<div class="page" id="page-studytopics">
+  <div class="pscroll">
+    <div class="ph"><div><div class="pt">Study <span>Topics</span></div><div class="psub">Tick off skills as you learn them</div></div></div>
+    <div class="tg" id="topicsGrid"></div>
+    <div class="nc"><div class="nc-header">📝 Study Journal</div><div><textarea placeholder="What did you learn today? Key concepts, breakthroughs..." id="noteStudy" onchange="saveNote('study',this.value)"></textarea></div></div>
+  </div>
+</div>
+
+<!-- ══ DATASETS ══ -->
+<div class="page" id="page-datasets">
+  <div class="pscroll">
+    <div class="ph">
+      <div><div class="pt">Research <span>Datasets</span></div><div class="psub">Manage data sources</div></div>
+      <button class="btn btn-primary" onclick="openModal('dataset')">＋ Add</button>
+    </div>
+    <div class="uz" onclick="document.getElementById('dsFile').click()">
+      <input type="file" id="dsFile" multiple accept=".csv,.xlsx,.json,.zip" onchange="handleUpload('datasets',this)">
+      <div class="uz-icon">📊</div><div class="uz-text">Drop dataset files here</div><div class="uz-hint">CSV · XLSX · JSON · ZIP</div>
+    </div>
+    <div class="papers-list" id="dsList"></div>
+    <div class="nc" style="margin-top:14px"><div class="nc-header">📝 Dataset Notes</div><div><textarea placeholder="Access procedures, preprocessing notes..." id="noteDatasets" onchange="saveNote('datasets',this.value)"></textarea></div></div>
+  </div>
+</div>
+
+<!-- ══ EXPERIMENTS ══ -->
+<div class="page" id="page-experiments">
+  <div class="pscroll">
+    <div class="ph">
+      <div><div class="pt">Experiment <span>Log</span></div><div class="psub">Track model runs and results</div></div>
+      <button class="btn btn-primary" onclick="openModal('experiment')">＋ Log</button>
+    </div>
+    <div class="uz" onclick="document.getElementById('expFile').click()">
+      <input type="file" id="expFile" multiple onchange="handleUpload('experiments',this)">
+      <div class="uz-icon">🤖</div><div class="uz-text">Upload scripts, notebooks, results</div><div class="uz-hint">.py · .ipynb · .csv · plots</div>
+    </div>
+    <div class="papers-list" id="expFileList"></div>
+    <div id="expList" style="margin-top:10px"></div>
+  </div>
+</div>
+
+<!-- ══ NOTES ══ -->
+<div class="page" id="page-notes">
+  <div class="pscroll">
+    <div class="ph"><div><div class="pt">Research <span>Notes</span></div><div class="psub">General notes and ideas</div></div></div>
+    <div class="uz" onclick="document.getElementById('notesFile').click()">
+      <input type="file" id="notesFile" multiple onchange="handleUpload('notes',this)">
+      <div class="uz-icon">📝</div><div class="uz-text">Upload supporting files</div><div class="uz-hint">Any documents</div>
+    </div>
+    <div class="papers-list" id="notesFileList"></div>
+    <div class="nc" style="margin-top:14px"><div class="nc-header">📝 General Notes</div><div><textarea style="min-height:300px" placeholder="Thesis outlines, supervisor notes, ideas..." id="noteGeneral" onchange="saveNote('general',this.value)"></textarea></div></div>
+  </div>
+</div>
+
+<!-- ══ DOCUMENT EDITOR ══ -->
+<div class="page" id="page-doceditor">
+  <div class="doc-toolbar">
+    <div class="doc-toolbar-group">
+      <select class="tb-select" id="docFontSize" onchange="docExec('fontSize',this.value)" title="Font Size">
+        <option value="1">8pt</option><option value="2">10pt</option><option value="3" selected>12pt</option>
+        <option value="4">14pt</option><option value="5">18pt</option><option value="6">24pt</option><option value="7">36pt</option>
+      </select>
+    </div>
+    <div class="doc-toolbar-group">
+      <button class="tb-btn" onclick="docExec('bold')" title="Bold"><b>B</b></button>
+      <button class="tb-btn" onclick="docExec('italic')" title="Italic"><i>I</i></button>
+      <button class="tb-btn" onclick="docExec('underline')" title="Underline"><u>U</u></button>
+      <button class="tb-btn" onclick="docExec('strikeThrough')" title="Strikethrough"><s>S</s></button>
+    </div>
+    <div class="doc-toolbar-group">
+      <button class="tb-btn" onclick="docExec('justifyLeft')" title="Align Left">⬤⬅</button>
+      <button class="tb-btn" onclick="docExec('justifyCenter')" title="Center">≡</button>
+      <button class="tb-btn" onclick="docExec('justifyRight')" title="Align Right">⬅⬤</button>
+    </div>
+    <div class="doc-toolbar-group">
+      <button class="tb-btn" onclick="docExec('insertUnorderedList')" title="Bullet List">• —</button>
+      <button class="tb-btn" onclick="docExec('insertOrderedList')" title="Numbered List">1.</button>
+      <button class="tb-btn" onclick="docExec('indent')" title="Indent">→</button>
+      <button class="tb-btn" onclick="docExec('outdent')" title="Outdent">←</button>
+    </div>
+    <div class="doc-toolbar-group">
+      <button class="tb-btn" onclick="docHeading(1)" title="Heading 1"><b>H1</b></button>
+      <button class="tb-btn" onclick="docHeading(2)" title="Heading 2"><b>H2</b></button>
+      <button class="tb-btn" onclick="docHeading(3)" title="Heading 3"><b>H3</b></button>
+      <button class="tb-btn" onclick="docExec('removeFormat')" title="Clear Formatting">T×</button>
+    </div>
+    <div class="doc-toolbar-group">
+      <button class="tb-btn" onclick="docExec('undo')" title="Undo">↩</button>
+      <button class="tb-btn" onclick="docExec('redo')" title="Redo">↪</button>
+    </div>
+    <div class="doc-toolbar-group">
+      <button class="btn btn-ghost btn-sm" onclick="saveDocContent()" title="Save">💾 Save</button>
+      <button class="btn btn-ghost btn-sm" onclick="printDoc()" title="Print / Export PDF">🖨 Print</button>
+      <button class="btn btn-ghost btn-sm" onclick="clearDoc()" title="New Document">🗒 New</button>
+    </div>
+  </div>
+  <div class="doc-page-wrap" id="docPageWrap">
+    <div class="doc-page" id="docEditor" contenteditable="true"
+      data-placeholder="Start typing your document here... Use the toolbar above to format text, add headings, lists, and more."
+      oninput="docChanged()" onkeydown="docKeydown(event)"></div>
+  </div>
+  <div class="doc-statusbar">
+    <span id="docWordCount">Words: 0</span>
+    <span id="docCharCount">Characters: 0</span>
+    <span id="docSaveStatus">Unsaved</span>
+  </div>
+</div>
+
+<!-- ══ SPREADSHEET ══ -->
+<div class="page" id="page-spreadsheet">
+  <div class="sheet-toolbar">
+    <button class="btn btn-ghost btn-sm" onclick="addSheetRow()">＋ Row</button>
+    <button class="btn btn-ghost btn-sm" onclick="addSheetCol()">＋ Col</button>
+    <button class="btn btn-ghost btn-sm" onclick="deleteSheetRow()">− Row</button>
+    <button class="btn btn-ghost btn-sm" onclick="deleteSheetCol()">− Col</button>
+    <div style="width:1px;background:var(--border);height:20px;margin:0 4px"></div>
+    <button class="btn btn-ghost btn-sm" onclick="sheetBold()"><b>B</b></button>
+    <button class="btn btn-ghost btn-sm" onclick="sheetItalic()"><i>I</i></button>
+    <button class="btn btn-ghost btn-sm" onclick="sheetAlign('left')">⬅</button>
+    <button class="btn btn-ghost btn-sm" onclick="sheetAlign('center')">≡</button>
+    <button class="btn btn-ghost btn-sm" onclick="sheetAlign('right')">⮕</button>
+    <div style="width:1px;background:var(--border);height:20px;margin:0 4px"></div>
+    <select class="tb-select" id="sheetColorPicker" onchange="sheetCellColor(this.value)" title="Cell background">
+      <option value="">Cell color</option>
+      <option value="rgba(91,138,245,0.2)">🔵 Blue</option>
+      <option value="rgba(52,211,153,0.2)">🟢 Green</option>
+      <option value="rgba(251,146,60,0.2)">🟠 Orange</option>
+      <option value="rgba(248,113,113,0.2)">🔴 Red</option>
+      <option value="rgba(167,139,250,0.2)">🟣 Purple</option>
+      <option value="rgba(251,191,36,0.2)">🟡 Yellow</option>
+      <option value="">⬜ Clear</option>
+    </select>
+    <div style="width:1px;background:var(--border);height:20px;margin:0 4px"></div>
+    <button class="btn btn-ghost btn-sm" onclick="saveSheetState()">💾 Save</button>
+    <button class="btn btn-ghost btn-sm" onclick="exportSheetCSV()">⬇ CSV</button>
+    <button class="btn btn-ghost btn-sm" onclick="clearSheet()" style="color:var(--danger)">🗑 Clear</button>
+    <span style="font-size:9px;color:var(--text3);margin-left:auto" id="sheetStatus">Ready</span>
+  </div>
+  <div class="sheet-formula-bar">
+    <input class="sheet-cell-ref" id="sheetCellRef" value="A1" readonly>
+    <span style="font-size:10px;color:var(--text3)">fx</span>
+    <input class="sheet-formula-input" id="sheetFormulaBar" placeholder="Cell value or =SUM(A1:A10)..." oninput="sheetFormulaInput(this.value)" onkeydown="sheetFormulaKey(event)">
+  </div>
+  <div class="sheet-wrap" id="sheetWrap">
+    <table class="sheet-table" id="sheetTable"></table>
+  </div>
+  <div class="sheet-tabs">
+    <div class="sheet-tab active" id="sheetTab0" onclick="switchSheet(0)">Sheet 1</div>
+    <div class="sheet-tab" id="sheetTab1" onclick="switchSheet(1)">Sheet 2</div>
+    <div class="sheet-tab" id="sheetTab2" onclick="switchSheet(2)">Sheet 3</div>
+    <button class="btn btn-ghost btn-xs" onclick="addSheet()" style="margin-left:4px">＋</button>
+  </div>
+</div>
+
+</main>
+</div>
+</div>
+
+<!-- FULLSCREEN PDF OVERLAY -->
+<div class="fs-overlay" id="fsOverlay">
+  <div class="fs-bar">
+    <button class="btn btn-ghost btn-sm" onclick="closeFullscreen()">✕ Close</button>
+    <div class="fs-title" id="fsPdfTitle">PDF</div>
+    <div class="fs-hint">Press Esc to exit fullscreen</div>
+  </div>
+  <div class="fs-body" id="fsPdfBody"></div>
+</div>
+
+<!-- MODAL -->
+<div class="mo" id="mo" onclick="closeMoIf(event)">
+  <div class="modal">
+    <div class="modal-title" id="moTitle">Add</div>
+    <div id="moBody"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeMo()">Cancel</button>
+      <button class="btn btn-primary" onclick="confirmMo()">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span id="toastIcon">✓</span><span id="toastMsg">Saved</span></div>
+
+<script>
+// ─── SEED DATA ───────────────────────────────
+const PHASES=[{n:"Foundation & Literature Review",p:"Months 1–3",e:"📚",d:"Build your theoretical foundation. Read core papers, understand MASLD, HRV, and AI in clinical medicine.",t:["Complete 20 core papers from the reading list","Write a 2000-word literature review draft","Set up Python environment (Anaconda + Jupyter)","Apply for UK Biobank access (biobank.ac.uk)","Register with NHANES data portal","Define research questions with supervisor"],done:false},{n:"Python & ML Fundamentals",p:"Months 2–4",e:"🐍",d:"Develop programming and ML skills. Run alongside Phase 1.",t:["Complete Python basics (CS50P / freeCodeCamp)","Master Pandas, NumPy, Matplotlib & Seaborn","Scikit-learn: pipelines, classifiers","Build a simple classifier on NHANES demo data","Install neurokit2 for HRV analysis","Learn Git & GitHub"],done:false},{n:"Data Acquisition & Preprocessing",p:"Months 3–6",e:"🧪",d:"Obtain all datasets, clean them, and engineer features.",t:["Download NHANES metabolic subset","Access PhysioNet ECG/HRV datasets","Download and extract WESAD dataset","Write data cleaning pipeline","Engineer HRV features: RMSSD, SDNN, pNN50, LF/HF","Engineer metabolic indices: FLI, HSI, HOMA-IR proxies","Produce EDA report"],done:false},{n:"Stage 1 Model — Physiology → Metabolic Dysfunction",p:"Months 5–8",e:"🤖",d:"Train AI models mapping physiological signals to metabolic dysfunction.",t:["Define target variables","Train Logistic Regression baseline","Train Random Forest + feature importance","Train XGBoost / Gradient Boosting","5-fold cross-validation and tuning","SHAP explainability analysis","Log all experiments"],done:false},{n:"Stage 2 Model — Biomarkers → MASLD Risk",p:"Months 6–9",e:"🔬",d:"Build the second model linking clinical biomarkers to MASLD risk.",t:["Prepare NHANES MASLD labels (FLI or ICD)","Train Stage 2 models","Validate against existing scoring systems","Document: AUC-ROC, F1, sensitivity, specificity","Subgroup analyses (BMI, age, sex)"],done:false},{n:"Integration & Wearable System Design",p:"Months 9–13",e:"⌚",d:"Integrate both model stages and design the wearable architecture.",t:["Build end-to-end inference pipeline","Design Low/Moderate/High risk scoring","Create conceptual wearable architecture diagram","Begin writing Results and Discussion chapters"],done:false},{n:"Thesis Writing & Submission",p:"Months 13–18",e:"📄",d:"Write, revise, and submit the final thesis.",t:["Complete all thesis chapters","Compile reference list (Zotero)","Supervisor review and revisions","Submit thesis","Prepare viva presentation"],done:false}];
+
+const RL_SEED=[{title:"Global prevalence of NAFLD: a meta-analysis",authors:"Younossi ZM et al. (2016)",journal:"Hepatology",tags:["MASLD","Epidemiology"],priority:"high",read:false},{title:"MASLD: current concepts, epidemiology and management",authors:"Rinella ME et al. (2023)",journal:"Nat Rev Gastroenterol Hepatol",tags:["MASLD","Review"],priority:"high",read:false},{title:"Diagnosis of NAFLD: noninvasive tests",authors:"Castera L et al. (2019)",journal:"Gastroenterology",tags:["MASLD","Diagnosis"],priority:"high",read:false},{title:"Fatty liver index: a simple predictor of hepatic steatosis",authors:"Bedogni G et al. (2006)",journal:"BMC Gastroenterology",tags:["MASLD","Biomarkers"],priority:"high",read:false},{title:"Heart rate variability as a biomarker of metabolic dysfunction",authors:"Thayer JF et al. (2010)",journal:"Neurosci Biobehav Rev",tags:["HRV","Metabolism"],priority:"high",read:false},{title:"Reduced HRV in metabolic syndrome",authors:"Liao D et al. (1997)",journal:"Diabetes Care",tags:["HRV","MetS"],priority:"high",read:false},{title:"HRV and insulin resistance: a systematic review",authors:"Benichou T et al. (2018)",journal:"Front Physiol",tags:["HRV","Insulin Resistance"],priority:"medium",read:false},{title:"Autonomic dysfunction in NAFLD",authors:"Petta S et al. (2013)",journal:"Aliment Pharmacol Ther",tags:["HRV","MASLD"],priority:"high",read:false},{title:"Wearable sensors for remote health monitoring",authors:"Steinhubl SR et al. (2015)",journal:"JAMA",tags:["Wearables","Digital Biomarkers"],priority:"high",read:false},{title:"Validity of consumer wearables for HRV measurement",authors:"Bent B et al. (2020)",journal:"npj Digital Medicine",tags:["Wearables","HRV"],priority:"medium",read:false},{title:"Digital biomarkers for metabolic disease",authors:"Dunn J et al. (2018)",journal:"Cell Metabolism",tags:["Digital Biomarkers","Metabolism"],priority:"medium",read:false},{title:"Machine learning for NAFLD risk prediction",authors:"Ma H et al. (2021)",journal:"Liver International",tags:["ML","MASLD"],priority:"high",read:false},{title:"Deep learning in clinical decision support",authors:"Rajpurkar P et al. (2022)",journal:"Nature Medicine",tags:["ML","Clinical AI"],priority:"medium",read:false},{title:"A unified approach to interpreting model predictions (SHAP)",authors:"Lundberg SM & Lee SI (2017)",journal:"NeurIPS",tags:["ML","Explainability"],priority:"medium",read:false},{title:"Random forests for classification and regression",authors:"Breiman L (2001)",journal:"Machine Learning",tags:["ML","Random Forest"],priority:"medium",read:false},{title:"Sleep duration, hepatic fat and MASLD",authors:"Mazzotti DR et al. (2019)",journal:"Sleep Medicine",tags:["Sleep","MASLD"],priority:"medium",read:false},{title:"Sleep quality and metabolic syndrome: systematic review",authors:"Hall MH et al. (2020)",journal:"Sleep",tags:["Sleep","MetS"],priority:"low",read:false},{title:"UK Biobank: a large-scale biomedical cohort",authors:"Sudlow C et al. (2015)",journal:"PLOS Medicine",tags:["Datasets","UK Biobank"],priority:"medium",read:false},{title:"WESAD: Wearable Stress and Affect Detection",authors:"Schmidt P et al. (2018)",journal:"ICMI",tags:["Datasets","Wearables"],priority:"medium",read:false},{title:"Transfer learning for cross-dataset physiological modelling",authors:"Gjoreski M et al. (2020)",journal:"IEEE Sensors Journal",tags:["ML","Transfer Learning"],priority:"low",read:false}];
+
+const STUDY_SEED=[{i:"🐍",n:"Python Programming",items:[{l:"Python syntax, loops, functions, OOP",d:false},{l:"NumPy — arrays, broadcasting",d:false},{l:"Pandas — DataFrames, merging, groupby",d:false},{l:"Matplotlib & Seaborn — plotting",d:false},{l:"Scikit-learn — pipelines, classifiers",d:false},{l:"Jupyter Notebooks workflow",d:false},{l:"Git & GitHub version control",d:false}]},{i:"🤖",n:"Machine Learning",items:[{l:"Supervised learning: classification & regression",d:false},{l:"Logistic Regression",d:false},{l:"Random Forest + feature importance",d:false},{l:"Gradient Boosting: XGBoost, LightGBM",d:false},{l:"Cross-validation and bias-variance",d:false},{l:"Hyperparameter tuning: GridSearchCV, Optuna",d:false},{l:"Class imbalance: SMOTE, class weights",d:false},{l:"AUC-ROC, F1, precision, recall",d:false},{l:"SHAP explainability",d:false}]},{i:"💓",n:"HRV & Physiology",items:[{l:"Autonomic nervous system: sympathetic & parasympathetic",d:false},{l:"HRV: what it measures and why",d:false},{l:"Time-domain HRV: RMSSD, SDNN, pNN50",d:false},{l:"Frequency-domain HRV: LF, HF, LF/HF",d:false},{l:"Nonlinear HRV: DFA, Sample Entropy",d:false},{l:"HRV recording standards (Task Force 1996)",d:false},{l:"NeuroKit2 Python library",d:false},{l:"ECG preprocessing and artifact removal",d:false}]},{i:"🫀",n:"MASLD & Metabolic Disease",items:[{l:"MASLD/NAFLD definition and staging (F0–F4)",d:false},{l:"Metabolic syndrome criteria (IDF/ATP III)",d:false},{l:"Liver function tests: ALT, AST, GGT",d:false},{l:"Lipid profile: TG, HDL, LDL",d:false},{l:"Insulin resistance: HOMA-IR",d:false},{l:"Fatty Liver Index (FLI) formula",d:false},{l:"Hepatic Steatosis Index (HSI)",d:false},{l:"MASLD diagnostic imaging",d:false},{l:"Autonomic dysfunction and MASLD link",d:false}]},{i:"📊",n:"Biostatistics",items:[{l:"Descriptive stats: mean, SD, IQR",d:false},{l:"Hypothesis testing: t-test, Mann-Whitney",d:false},{l:"Correlation: Pearson and Spearman",d:false},{l:"Multivariate regression and confounding",d:false},{l:"Missing data: MCAR, MAR, MNAR, imputation",d:false},{l:"Feature engineering and selection",d:false},{l:"PCA",d:false},{l:"ROC curve and AUC",d:false}]},{i:"⌚",n:"Wearable Technology",items:[{l:"Wearable sensors: PPG, ECG, accelerometry",d:false},{l:"PPG signal processing",d:false},{l:"Activity recognition from accelerometer",d:false},{l:"Sleep staging from wearable signals",d:false},{l:"Signal quality and noise reduction",d:false},{l:"WESAD dataset structure",d:false},{l:"PhysioNet data access",d:false},{l:"Edge AI for wearable deployment",d:false}]}];
+
+const ANN_TASKS=[
+  {id:'t_author',label:'Author(s) recorded'},
+  {id:'t_title',label:'Title noted'},
+  {id:'t_abstract',label:'Abstract summarised'},
+  {id:'t_methods',label:'Methodology understood'},
+  {id:'t_results',label:'Key results extracted'},
+  {id:'t_conclusion',label:'Conclusion written'},
+  {id:'t_summary',label:'Personal summary written'},
+  {id:'t_relevance',label:'Relevance to thesis noted'},
+];
+
+const FOLDER_COLORS=['#5b8af5','#a78bfa','#34d399','#fb923c','#f472b6','#f59e0b','#06b6d4','#ef4444'];
+
+// ─── STATE ───────────────────────────────────
+const state={
+  phases:PHASES.map(p=>({...p})),
+  readingList:RL_SEED.map(p=>({...p})),
+  studyTopics:STUDY_SEED.map(t=>({...t,items:t.items.map(i=>({...i}))})),
+  // myPapers: {id, title, authors, journal, year, tags[], folderId, done, pdfBytes(base64), pdfName, annotation:{...}}
+  myPapers:[],
+  // folders: {id, name, desc, color}
+  paperFolders:[],
+  datasets:["UK Biobank","NHANES","PhysioNet HRV Data","WESAD Dataset"],
+  experiments:[],
+  uploadedFiles:{datasets:[],experiments:[],notes:[]},
+  notes:{study:'',datasets:'',general:''},
+  moType:null,
+  currentPaperId:null,
+  currentFolderId:null,  // null = "All Papers" view
+  readerFrom:null,        // page to go back to
+  editFolderId:null,
+};
+
+// Track blob URLs to revoke when no longer needed
+let _currentBlobUrl=null;
+
+function loadState(){
+  try{
+    const s=localStorage.getItem('mphil_v4');
+    if(!s)return;
+    const p=JSON.parse(s);
+    const keys=['phases','readingList','studyTopics','myPapers','paperFolders','datasets','experiments','uploadedFiles','notes'];
+    keys.forEach(k=>{if(p[k]!==undefined)state[k]=p[k];});
+  }catch(e){console.warn('Load failed',e);}
+}
+function save(){
+  try{
+    // Save without pdfBytes (too large for localStorage — store separately)
+    const slim={...state,myPapers:state.myPapers.map(p=>({...p,pdfBytes:undefined}))};
+    localStorage.setItem('mphil_v4',JSON.stringify(slim));
+    // Store pdfBytes separately per paper
+    state.myPapers.forEach(p=>{
+      if(p.pdfBytes){
+        try{localStorage.setItem('pdf_'+p.id,p.pdfBytes);}catch(e){}
+      }
+    });
+  }catch(e){showToast('⚠️','Auto-save issue — storage may be full');}
+}
+function loadPdfs(){
+  state.myPapers.forEach(p=>{
+    if(!p.pdfBytes){
+      const stored=localStorage.getItem('pdf_'+p.id);
+      if(stored)p.pdfBytes=stored;
+    }
+  });
+}
+
+// ─── NAV ─────────────────────────────────────
+function nav(page){
+  if(page!=='reader'&&_currentBlobUrl){URL.revokeObjectURL(_currentBlobUrl);_currentBlobUrl=null;}
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  document.querySelector(`[data-page="${page}"]`)?.classList.add('active');
+  if(page==='spreadsheet'){renderSheet();}
+  if(page==='doceditor'){updateDocStatus();}
+  renderAll();
+}
+
+// ─── RENDER ALL ──────────────────────────────
+function renderAll(){
+  renderMyPapers();
+  renderRL();
+  renderTimeline();
+  renderTopics();
+  renderDatasets();
+  renderExperiments();
+  renderUploadedFiles();
+  renderNotes();
+  renderSidebarFolders();
+  updateStats();
+}
+
+// ─── MY PAPERS PAGE ──────────────────────────
+function renderMyPapers(){
+  renderMyPapersHeader();
+  renderMyPapersContent();
+}
+
+function renderMyPapersHeader(){
+  const el=document.getElementById('myPapersHeader');
+  if(!el)return;
+  const folder=state.currentFolderId?state.paperFolders.find(f=>f.id===state.currentFolderId):null;
+  if(folder){
+    el.innerHTML=`
+      <div class="breadcrumb" style="margin-bottom:14px">
+        <span class="bc-item" onclick="state.currentFolderId=null;renderMyPapers()">📄 My Papers</span>
+        <span class="bc-sep">›</span>
+        <span class="bc-current">📁 ${folder.name}</span>
+      </div>
+      <div class="ph">
+        <div>
+          <div class="pt" style="font-size:18px">📁 <span>${folder.name}</span></div>
+          <div class="psub">${folder.desc||'Paper folder'} · ${papersInFolder(folder.id).length} papers</div>
+        </div>
+        <div class="pact">
+          <button class="btn btn-ghost" onclick="openModal('editFolder','${folder.id}')">✏️ Edit Folder</button>
+          <button class="btn btn-ghost" onclick="document.getElementById('pdfUpload').click()">⬆ Upload PDF</button>
+          <button class="btn btn-primary" onclick="openModal('manualPaper')">＋ Add Entry</button>
+          <input type="file" id="pdfUpload" accept=".pdf" multiple onchange="handlePdfUpload(this)">
+        </div>
+      </div>`;
+  }else{
+    el.innerHTML=`
+      <div class="ph">
+        <div><div class="pt">My <span>Papers</span></div><div class="psub">Upload PDFs · annotate each one · tick when done · organise into folders</div></div>
+        <div class="pact">
+          <button class="btn btn-ghost" onclick="openModal('newFolder')">📁 New Folder</button>
+          <button class="btn btn-ghost" onclick="document.getElementById('pdfUpload').click()">⬆ Upload PDF</button>
+          <button class="btn btn-primary" onclick="openModal('manualPaper')">＋ Add Entry</button>
+          <input type="file" id="pdfUpload" accept=".pdf" multiple onchange="handlePdfUpload(this)">
+        </div>
+      </div>
+      <div class="uz" id="pdfDropZone" onclick="document.getElementById('pdfUpload').click()">
+        <div class="uz-icon">📄</div>
+        <div class="uz-text">Drop PDF files here or click to upload</div>
+        <div class="uz-hint">Each PDF gets its own reader + annotation sheet (Author · Abstract · Conclusion · Summary)</div>
+      </div>`;
+    // Re-bind drag & drop after render
+    setTimeout(()=>bindDropZone(),0);
+  }
+}
+
+function renderMyPapersContent(){
+  const el=document.getElementById('myPapersContent');
+  if(!el)return;
+  const folder=state.currentFolderId?state.paperFolders.find(f=>f.id===state.currentFolderId):null;
+  const papers=folder?papersInFolder(folder.id):state.myPapers;
+
+  let html='';
+
+  // Show folder clusters only in the "All Papers" view
+  if(!folder&&state.paperFolders.length>0){
+    html+=`<div style="margin-bottom:6px;font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;">📁 Folders</div>`;
+    html+=`<div class="cluster-grid">`;
+    state.paperFolders.forEach(f=>{
+      const fps=papersInFolder(f.id);
+      const doneCount=fps.filter(p=>p.done).length;
+      const pct=fps.length?Math.round((doneCount/fps.length)*100):0;
+      html+=`<div class="cluster-card" style="--cc:${f.color}" onclick="openFolder('${f.id}')">
+        <div class="cluster-card-header">
+          <div class="cluster-name">📁 ${f.name}</div>
+          <div style="display:flex;gap:5px">
+            <button class="btn btn-xs btn-ghost" onclick="event.stopPropagation();openModal('editFolder','${f.id}')">✏️</button>
+            <button class="btn btn-xs btn-danger" onclick="event.stopPropagation();deleteFolder('${f.id}')">✕</button>
+          </div>
+        </div>
+        <div class="cluster-desc">${f.desc||'No description'}</div>
+        <div style="font-size:10px;color:var(--text3);margin-bottom:6px">${fps.length} paper${fps.length!==1?'s':''} · ${doneCount} read</div>
+        <div class="cluster-prog"><div class="cluster-prog-fill" style="width:${pct}%;background:${f.color}"></div></div>
+      </div>`;
+    });
+    html+=`</div>`;
+    html+=`<div style="margin:16px 0 8px;font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;">📄 All Papers${papers.length?' ('+papers.length+')':''}</div>`;
+  }
+
+  if(!papers.length){
+    html+=`<div class="empty-state"><div class="empty-icon">📚</div><div class="empty-p">No papers yet.<br>Upload a PDF or add a manual entry above.</div></div>`;
+    el.innerHTML=html;return;
+  }
+
+  html+=`<div class="papers-list">`;
+  papers.forEach(p=>{
+    const ann=p.annotation||{};
+    const tasks=ann.tasks||{};
+    const doneCount=ANN_TASKS.filter(t=>tasks[t.id]).length;
+    const pct=Math.round((doneCount/ANN_TASKS.length)*100);
+    const tagColors=['tag-blue','tag-green','tag-orange','tag-purple','tag-pink'];
+    const tagsHtml=(p.tags||[]).map((t,i)=>`<span class="tag ${tagColors[i%tagColors.length]}">${t}</span>`).join('');
+    const pFolder=p.folderId?state.paperFolders.find(f=>f.id===p.folderId):null;
+    const hasPdf=!!p.pdfBytes;
+    html+=`<div class="paper-row ${p.done?'done':''}" id="pr-${p.id}">
+      <div class="pr-check" onclick="togglePaper('${p.id}')"><div class="pr-ring">${p.done?'✓':''}</div></div>
+      <div class="pr-body">
+        <div class="pr-title">${p.title||'Untitled Paper'}</div>
+        <div class="pr-meta">${[p.authors,p.journal,p.year].filter(Boolean).join(' · ')}</div>
+        <div class="pr-tags">${tagsHtml}${hasPdf?'<span class="tag tag-blue">📄 PDF</span>':''}</div>
+        ${doneCount>0?`<div class="pr-ann">Annotation: ${doneCount}/${ANN_TASKS.length} tasks (${pct}%)</div>`:''}
+        ${pFolder?`<div class="pr-folder-tag">📁 ${pFolder.name}</div>`:''}
+      </div>
+      <div class="pr-actions">
+        <button class="btn btn-primary btn-sm" onclick="openReader('${p.id}')">📖 Read</button>
+        <button class="btn btn-ghost btn-sm" onclick="openModal('moveToFolder','${p.id}')">📁 Move</button>
+        <button class="btn btn-danger btn-sm" onclick="deletePaper('${p.id}')">✕</button>
+      </div>
+    </div>`;
+  });
+  html+=`</div>`;
+  el.innerHTML=html;
+}
+
+function papersInFolder(folderId){
+  return state.myPapers.filter(p=>p.folderId===folderId);
+}
+
+function openFolder(folderId){
+  state.currentFolderId=folderId;
+  renderMyPapers();
+}
+
+function deleteFolder(folderId){
+  // Unassign papers in this folder
+  state.myPapers.forEach(p=>{if(p.folderId===folderId)p.folderId=null;});
+  state.paperFolders=state.paperFolders.filter(f=>f.id!==folderId);
+  save();renderMyPapers();renderSidebarFolders();updateStats();
+  showToast('🗑️','Folder deleted');
+}
+
+// ─── SIDEBAR FOLDERS ─────────────────────────
+function renderSidebarFolders(){
+  const el=document.getElementById('sidebarFolders');
+  if(!el)return;
+  el.innerHTML=state.paperFolders.map(f=>`
+    <div class="ni ni-folder" data-folder="${f.id}" onclick="navToFolder('${f.id}')">
+      <span class="ni-icon" style="color:${f.color}">📁</span>${f.name}
+      <span class="ni-badge">${papersInFolder(f.id).length}</span>
+    </div>`).join('');
+}
+
+function navToFolder(folderId){
+  state.currentFolderId=folderId;
+  nav('mypapers');
+}
+
+// ─── PDF UPLOAD ───────────────────────────────
+function handlePdfUpload(input){
+  const files=Array.from(input.files);
+  let loaded=0;
+  files.forEach(file=>{
+    const reader=new FileReader();
+    reader.onload=e=>{
+      const id='p'+Date.now()+'_'+Math.random().toString(36).slice(2,6);
+      const name=file.name.replace(/\.pdf$/i,'');
+      const paper={
+        id,title:name,authors:'',journal:'',year:'',tags:[],
+        folderId:state.currentFolderId||null,
+        pdfBytes:e.target.result,
+        pdfName:file.name,done:false,
+        annotation:{author:'',title:name,abstract:'',methods:'',results:'',conclusion:'',summary:'',relevance:'',tasks:{}}
+      };
+      ANN_TASKS.forEach(t=>{paper.annotation.tasks[t.id]=false;});
+      state.myPapers.push(paper);
+      loaded++;
+      if(loaded===files.length){save();renderMyPapers();updateStats();showToast('📄',loaded+' paper(s) uploaded');}
+    };
+    reader.readAsDataURL(file);
+  });
+  input.value='';
+}
+
+function bindDropZone(){
+  const dz=document.getElementById('pdfDropZone');
+  if(!dz)return;
+  dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('dragover');});
+  dz.addEventListener('dragleave',()=>dz.classList.remove('dragover'));
+  dz.addEventListener('drop',e=>{
+    e.preventDefault();dz.classList.remove('dragover');
+    const fakeInput={files:e.dataTransfer.files,value:''};
+    handlePdfUpload(fakeInput);
+  });
+}
+
+function togglePaper(id){
+  const p=state.myPapers.find(x=>x.id===id);
+  if(p){p.done=!p.done;save();renderMyPapers();updateStats();}
+}
+function deletePaper(id){
+  state.myPapers=state.myPapers.filter(x=>x.id!==id);
+  try{localStorage.removeItem('pdf_'+id);}catch(e){}
+  save();renderMyPapers();updateStats();showToast('🗑️','Paper removed');
+}
+
+// ─── READER ──────────────────────────────────
+function openReader(id){
+  const paper=state.myPapers.find(p=>p.id===id);
+  if(!paper)return;
+  state.currentPaperId=id;
+  state.readerFrom=state.currentFolderId?'mypapers':'mypapers';
+
+  // Set title
+  document.getElementById('readerTitle').textContent=paper.title||'Paper';
+
+  // Done button
+  const doneBtn=document.getElementById('readerDoneBtn');
+  doneBtn.textContent=paper.done?'✓ Done':'Mark Done';
+  doneBtn.className=paper.done?'btn btn-success btn-sm':'btn btn-ghost btn-sm';
+
+  // Render PDF using blob URL (fixes data: URL iframe security blocks)
+  const pdfBody=document.getElementById('readerBody');
+  if(_currentBlobUrl){URL.revokeObjectURL(_currentBlobUrl);_currentBlobUrl=null;}
+
+  if(paper.pdfBytes){
+    try{
+      // Convert base64 data URL to blob
+      const base64=paper.pdfBytes.split(',')[1];
+      const byteChars=atob(base64);
+      const byteArr=new Uint8Array(byteChars.length);
+      for(let i=0;i<byteChars.length;i++)byteArr[i]=byteChars.charCodeAt(i);
+      const blob=new Blob([byteArr],{type:'application/pdf'});
+      _currentBlobUrl=URL.createObjectURL(blob);
+
+      // Use iframe — most reliable cross-browser approach
+      pdfBody.innerHTML=`<iframe src="${_currentBlobUrl}" title="${paper.title||'PDF'}"></iframe>`;
+    }catch(err){
+      pdfBody.innerHTML=`<div class="no-pdf">
+        <div class="no-pdf-icon">⚠️</div>
+        <div class="no-pdf-text">Could not render PDF.<br>Try a different browser (Chrome works best).<br><br>You can still fill in the annotation sheet →</div>
+      </div>`;
+    }
+  }else{
+    pdfBody.innerHTML=`<div class="no-pdf">
+      <div class="no-pdf-icon">📄</div>
+      <div class="no-pdf-text">No PDF attached to this entry.<br>Fill in the annotation sheet to the right.</div>
+    </div>`;
+  }
+
+  buildAnnPane(paper);
+  nav('reader');
+}
+
+function readerBack(){
+  if(_currentBlobUrl){URL.revokeObjectURL(_currentBlobUrl);_currentBlobUrl=null;}
+  nav('mypapers');
+}
+
+function buildAnnPane(paper){
+  const ann=paper.annotation||{};
+  const tasks=ann.tasks||{};
+  const doneCount=ANN_TASKS.filter(t=>tasks[t.id]).length;
+  const allDone=doneCount===ANN_TASKS.length;
+  const dc={author:'#5b8af5',title:'#a78bfa',abstract:'#34d399',methods:'#fb923c',results:'#f472b6',conclusion:'#34d399',summary:'#a78bfa',relevance:'#5b8af5'};
+  function fld(id,label,color,ta=false,tall=false,ph=''){
+    const val=esc(ann[id]||'');
+    return `<div class="ann-field">
+      <div class="ann-lbl"><span class="ann-dot" style="background:${color}"></span>${label}</div>
+      ${ta?`<textarea class="ann-ta${tall?' tall':''}" id="ann_${id}" placeholder="${ph}">${val}</textarea>`
+          :`<input class="ann-input" id="ann_${id}" placeholder="${ph}" value="${val}">`}
+    </div>`;
+  }
+  document.getElementById('annBody').innerHTML=`
+    ${allDone?`<div class="done-banner">🎉 All annotation tasks complete!</div>`:`<div style="font-size:9px;color:var(--text3);background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:9px 11px;margin-bottom:12px;line-height:1.6">${doneCount}/${ANN_TASKS.length} tasks done · Fields auto-tick when you save</div>`}
+    ${fld('author','Author(s)',dc.author,false,false,'e.g. Smith J, Jones A et al.')}
+    ${fld('title','Full Title',dc.title,false,false,'Full paper title')}
+    ${fld('abstract','Abstract Summary',dc.abstract,true,true,'Summarise the abstract in your own words...')}
+    ${fld('methods','Methodology',dc.methods,true,false,'How did they do it? Datasets, models, experiments...')}
+    ${fld('results','Key Results',dc.results,true,false,'Main findings, AUC values, key statistics...')}
+    ${fld('conclusion','Conclusion',dc.conclusion,true,false,'What did the authors conclude?')}
+    ${fld('summary','Personal Summary',dc.summary,true,true,'What does this paper mean for YOUR research?')}
+    ${fld('relevance','Relevance to Thesis',dc.relevance,true,false,'How does this relate to your MASLD/wearable AI work?')}
+    <div class="ann-field" style="margin-top:16px">
+      <div class="ann-lbl">✅ Annotation Checklist</div>
+      <div class="ann-tasks">
+        ${ANN_TASKS.map(t=>`<div class="ann-task ${tasks[t.id]?'done':''}" onclick="toggleAnnTask('${t.id}')">
+          <div class="ann-task-check">${tasks[t.id]?'✓':''}</div>
+          <div class="ann-task-lbl">${t.label}</div>
+        </div>`).join('')}
+      </div>
+    </div>
+    <div style="padding:14px 0 4px">
+      <button class="btn btn-primary" style="width:100%" onclick="saveAnnotation()">💾 Save Annotation</button>
+    </div>`;
+}
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+function toggleAnnTask(taskId){
+  const paper=state.myPapers.find(p=>p.id===state.currentPaperId);
+  if(!paper)return;
+  paper.annotation.tasks[taskId]=!paper.annotation.tasks[taskId];
+  save();buildAnnPane(paper);updateStats();
+}
+
+function saveAnnotation(){
+  const paper=state.myPapers.find(p=>p.id===state.currentPaperId);
+  if(!paper)return;
+  ['author','title','abstract','methods','results','conclusion','summary','relevance'].forEach(k=>{
+    const el=document.getElementById('ann_'+k);
+    if(el)paper.annotation[k]=el.value;
+  });
+  // Auto-tick tasks based on content length
+  const map={author:'t_author',title:'t_title',abstract:'t_abstract',methods:'t_methods',results:'t_results',conclusion:'t_conclusion',summary:'t_summary',relevance:'t_relevance'};
+  Object.entries(map).forEach(([f,t])=>{
+    if((paper.annotation[f]||'').trim().length>8)paper.annotation.tasks[t]=true;
+  });
+  save();buildAnnPane(paper);renderMyPapers();updateStats();showToast('💾','Annotation saved');
+}
+
+function markCurrentDone(){
+  const paper=state.myPapers.find(p=>p.id===state.currentPaperId);
+  if(!paper)return;
+  paper.done=!paper.done;save();updateStats();
+  const btn=document.getElementById('readerDoneBtn');
+  btn.textContent=paper.done?'✓ Done':'Mark Done';
+  btn.className=paper.done?'btn btn-success btn-sm':'btn btn-ghost btn-sm';
+  showToast(paper.done?'✅':'↩️',paper.done?'Paper marked done!':'Unmarked');
+}
+
+// ─── READING LIST ─────────────────────────────
+function renderRL(){
+  const el=document.getElementById('rlContainer');
+  if(!el)return;
+  const groups={};
+  state.readingList.forEach((p,i)=>{const g=p.tags[0]||'Other';if(!groups[g])groups[g]=[];groups[g].push({...p,idx:i});});
+  const pc={high:'tag-orange',medium:'tag-blue',low:'tag-green'};
+  el.innerHTML=Object.entries(groups).map(([g,ps])=>`
+    <div class="rl-sec">
+      <div class="rl-head"><div class="rl-name">📂 ${g} <span style="font-size:10px;color:var(--text3);font-weight:400">(${ps.filter(p=>p.read).length}/${ps.length})</span></div></div>
+      <div class="papers-list">${ps.map(p=>`
+        <div class="paper-row ${p.read?'done':''}" style="margin-bottom:0">
+          <div class="pr-check" onclick="toggleRL(${p.idx})"><div class="pr-ring">${p.read?'✓':''}</div></div>
+          <div class="pr-body">
+            <div class="pr-title">${p.title}</div>
+            <div class="pr-meta">${p.authors} · ${p.journal}</div>
+            <div class="pr-tags">${p.tags.map(t=>`<span class="tag tag-purple">${t}</span>`).join('')}<span class="tag ${pc[p.priority]||'tag-blue'}">${p.priority}</span></div>
+          </div>
+          <div class="pr-actions"><button class="btn btn-danger btn-sm" onclick="state.readingList.splice(${p.idx},1);save();renderRL();updateStats()">✕</button></div>
+        </div>`).join('')}
+      </div>
+    </div>`).join('');
+}
+function toggleRL(i){state.readingList[i].read=!state.readingList[i].read;save();renderRL();updateStats();}
+
+// ─── TIMELINE ────────────────────────────────
+function renderTimeline(){
+  const el=document.getElementById('timelineEl');
+  if(!el)return;
+  el.innerHTML=state.phases.map((p,i)=>`
+    <div class="tlb ${p.done?'done':''}" id="tl${i}">
+      <div class="tl-dot"></div>
+      <div class="tl-card">
+        <div class="tl-head">
+          <div class="tl-name">${p.e} Phase ${i+1}: ${p.n}</div>
+          <div style="display:flex;align-items:center;gap:7px"><span class="tl-period">${p.p}</span><button class="tl-toggle" onclick="togglePhase(${i})">${p.done?'✓':''}</button></div>
+        </div>
+        <div class="tl-desc">${p.d}</div>
+        <div class="tl-tasks">${p.t.map(t=>`<div class="tl-task">${t}</div>`).join('')}</div>
+      </div>
+    </div>`).join('');
+}
+function togglePhase(i){state.phases[i].done=!state.phases[i].done;save();renderTimeline();updateStats();}
+
+// ─── STUDY TOPICS ────────────────────────────
+function renderTopics(){
+  const el=document.getElementById('topicsGrid');
+  if(!el)return;
+  el.innerHTML=state.studyTopics.map((t,ti)=>`
+    <div class="tc">
+      <div class="tc-head"><div class="tc-icon">${t.i}</div><div><div class="tc-name">${t.n}</div><div class="tc-sub">${t.items.filter(i=>i.d).length}/${t.items.length} done</div></div></div>
+      <div class="tc-items">${t.items.map((it,ii)=>`
+        <div class="tci ${it.d?'done':''}" onclick="toggleStudy(${ti},${ii})">
+          <div class="tci-box">${it.d?'✓':''}</div>${it.l}
+        </div>`).join('')}
+      </div>
+    </div>`).join('');
+}
+function toggleStudy(ti,ii){state.studyTopics[ti].items[ii].d=!state.studyTopics[ti].items[ii].d;save();renderTopics();updateStats();}
+
+// ─── DATASETS ────────────────────────────────
+function renderDatasets(){
+  const el=document.getElementById('dsList');
+  if(!el)return;
+  const info={"UK Biobank":{n:"biobank.ac.uk — requires application",c:"#5b8af5"},"NHANES":{n:"cdc.gov/nchs/nhanes — free download",c:"#34d399"},"PhysioNet HRV Data":{n:"physionet.org — ECG & HRV",c:"#a78bfa"},"WESAD Dataset":{n:"uni-siegen.de — wearable stress",c:"#fb923c"}};
+  const manualHtml=state.datasets.map((d,i)=>{const nfo=info[d]||{n:'Dataset',c:'#5b8af5'};return`<div class="paper-row" style="margin-bottom:6px"><div class="pr-body"><div class="pr-title">${d}</div><div class="pr-meta">${nfo.n}</div></div><div class="pr-actions"><button class="btn btn-danger btn-sm" onclick="state.datasets.splice(${i},1);save();renderDatasets()">✕</button></div></div>`;}).join('');
+  const uploadedHtml=(state.uploadedFiles.datasets||[]).map((f,i)=>`<div class="paper-row" style="margin-bottom:6px"><div class="pr-body"><div class="pr-title">${f.name}</div><div class="pr-meta">${f.size} · ${f.date}</div></div><div class="pr-actions"><button class="btn btn-danger btn-sm" onclick="state.uploadedFiles.datasets.splice(${i},1);save();renderDatasets()">✕</button></div></div>`).join('');
+  el.innerHTML=manualHtml+uploadedHtml||(manualHtml||uploadedHtml?manualHtml+uploadedHtml:'');
+}
+
+// ─── EXPERIMENTS ─────────────────────────────
+function renderExperiments(){
+  const fl=document.getElementById('expFileList');
+  if(fl)fl.innerHTML=(state.uploadedFiles.experiments||[]).map((f,i)=>`<div class="paper-row" style="margin-bottom:6px"><div class="pr-body"><div class="pr-title">${f.name}</div><div class="pr-meta">${f.size} · ${f.date}</div></div><div class="pr-actions"><button class="btn btn-danger btn-sm" onclick="state.uploadedFiles.experiments.splice(${i},1);save();renderExperiments()">✕</button></div></div>`).join('');
+  const el=document.getElementById('expList');
+  if(!el)return;
+  if(!state.experiments.length){el.innerHTML='<div class="empty-state"><div class="empty-icon">🔬</div><div class="empty-p">No experiments yet.<br>Click "+ Log" to start.</div></div>';return;}
+  el.innerHTML=state.experiments.map((e,i)=>`<div class="paper-row" style="margin-bottom:6px"><div class="pr-body"><div class="pr-title">${e.name}</div><div class="pr-meta">${e.date}${e.model?' · '+e.model:''}${e.accuracy?' · AUC '+e.accuracy:''}</div>${e.notes?`<div style="font-size:10px;color:var(--text3);margin-top:3px">${e.notes}</div>`:''}</div><div class="pr-actions"><button class="btn btn-danger btn-sm" onclick="state.experiments.splice(${i},1);save();renderExperiments();updateStats()">✕</button></div></div>`).join('');
+}
+
+// ─── UPLOADED FILES ───────────────────────────
+function renderUploadedFiles(){
+  const nl=document.getElementById('notesFileList');
+  if(nl)nl.innerHTML=(state.uploadedFiles.notes||[]).map((f,i)=>`<div class="paper-row" style="margin-bottom:6px"><div class="pr-body"><div class="pr-title">${f.name}</div><div class="pr-meta">${f.size} · ${f.date}</div></div><div class="pr-actions"><button class="btn btn-danger btn-sm" onclick="state.uploadedFiles.notes.splice(${i},1);save();renderUploadedFiles()">✕</button></div></div>`).join('');
+}
+function handleUpload(bucket,input){
+  Array.from(input.files).forEach(f=>{
+    if(!state.uploadedFiles[bucket])state.uploadedFiles[bucket]=[];
+    state.uploadedFiles[bucket].push({name:f.name,size:formatSize(f.size),date:new Date().toLocaleDateString()});
+  });
+  save();renderDatasets();renderExperiments();renderUploadedFiles();updateStats();showToast('📁',input.files.length+' file(s) added');input.value='';
+}
+function formatSize(b){return b<1024?b+' B':b<1048576?(b/1024).toFixed(1)+' KB':(b/1048576).toFixed(1)+' MB';}
+
+// ─── NOTES ───────────────────────────────────
+function renderNotes(){
+  Object.entries(state.notes).forEach(([k,v])=>{
+    const el=document.getElementById('note'+k[0].toUpperCase()+k.slice(1));
+    if(el&&v)el.value=v;
+  });
+}
+function saveNote(k,v){state.notes[k]=v;save();showToast('💾','Saved');}
+
+// ─── STATS ───────────────────────────────────
+function updateStats(){
+  const dp=state.phases.filter(p=>p.done).length;
+  const rp=state.readingList.filter(p=>p.read).length;
+  const mp=state.myPapers.filter(p=>p.done).length;
+  const ann=state.myPapers.filter(p=>ANN_TASKS.every(t=>(p.annotation?.tasks||{})[t.id])).length;
+  const tsi=state.studyTopics.reduce((a,t)=>a+t.items.length,0);
+  const dsi=state.studyTopics.reduce((a,t)=>a+t.items.filter(i=>i.d).length,0);
+  const pp=Math.round((dp/state.phases.length)*100);
+  const sp=tsi?Math.round((dsi/tsi)*100):0;
+  const totalPapers=rp+mp;
+  const s=id=>document.getElementById(id);
+  const set=(id,v)=>{const el=s(id);if(el)el.textContent=v;};
+  set('sv-ph',pp+'%');set('sv-pa',totalPapers);set('sv-st',sp+'%');set('sv-ex',state.experiments.length);set('sv-fo',state.paperFolders.length);set('sv-an',ann);
+  set('nb-tl',dp+'/7');set('nb-rl',rp+'/'+state.readingList.length);set('nb-mp',state.myPapers.length);set('nb-st',sp+'%');set('nb-ds',state.datasets.length);set('nb-exp',state.experiments.length);
+  set('fc-mp',state.myPapers.length+' papers');set('fc-fo',state.paperFolders.length+' folders');set('fc-rl',state.readingList.length+' papers');set('fc-ex',state.experiments.length+' logs');
+  set('pbarLbl',dp+'/7 phases');set('pbarPct',pp+'%');
+  if(s('pbarFill'))s('pbarFill').style.width=pp+'%';
+  set('hPapers',totalPapers);set('hStudy',sp+'%');set('hPhases',dp+'/7');
+}
+
+// ─── MODAL ───────────────────────────────────
+let _moEditFolderId=null;
+let _moMovePaperId=null;
+let _moSelColor=FOLDER_COLORS[0];
+
+function openModal(type,arg){
+  state.moType=type;_moEditFolderId=null;_moMovePaperId=null;_moSelColor=FOLDER_COLORS[0];
+  const swatches=FOLDER_COLORS.map((c,i)=>`<div class="fcs ${i===0?'sel':''}" style="background:${c}" onclick="selectColor('${c}',this)"></div>`).join('');
+  const folderOpts=state.paperFolders.map(f=>`<option value="${f.id}">${f.name}</option>`).join('');
+
+  const configs={
+    newFolder:{title:'📁 New Paper Folder',html:`
+      <div class="form-group"><label class="form-label">Folder Name</label><input class="form-input" id="m1" placeholder="e.g. MASLD Pathophysiology, HRV Studies..."/></div>
+      <div class="form-group"><label class="form-label">Description (optional)</label><input class="form-input" id="m2" placeholder="What papers go here?"/></div>
+      <div class="form-group"><label class="form-label">Colour</label><div class="fcolor-strip" id="colorStrip">${swatches}</div></div>`
+    },
+    editFolder:{title:'✏️ Edit Folder',html:`
+      <div class="form-group"><label class="form-label">Folder Name</label><input class="form-input" id="m1"/></div>
+      <div class="form-group"><label class="form-label">Description</label><input class="form-input" id="m2"/></div>
+      <div class="form-group"><label class="form-label">Colour</label><div class="fcolor-strip" id="colorStrip">${swatches}</div></div>`
+    },
+    manualPaper:{title:'📄 Add Paper Entry',html:`
+      <div class="form-group"><label class="form-label">Paper Title</label><input class="form-input" id="m1" placeholder="Full paper title..."/></div>
+      <div class="fg2">
+        <div class="form-group"><label class="form-label">Author(s)</label><input class="form-input" id="m2" placeholder="Smith J et al."/></div>
+        <div class="form-group"><label class="form-label">Year</label><input class="form-input" id="m3" placeholder="2023"/></div>
+      </div>
+      <div class="form-group"><label class="form-label">Journal</label><input class="form-input" id="m4" placeholder="Nature Medicine..."/></div>
+      <div class="form-group"><label class="form-label">Tags (comma separated)</label><input class="form-input" id="m5" placeholder="MASLD, HRV, ML"/></div>
+      ${state.paperFolders.length?`<div class="form-group"><label class="form-label">Add to Folder (optional)</label><select class="form-select" id="m6"><option value="">— No folder —</option>${folderOpts}</select></div>`:''}`
+    },
+    moveToFolder:{title:'📁 Move to Folder',html:`
+      <div class="form-group"><label class="form-label">Select Folder</label>
+      <select class="form-select" id="m1"><option value="">— Remove from folder —</option>${folderOpts}</select></div>`
+    },
+    reading:{title:'📖 Add to Reading List',html:`
+      <div class="form-group"><label class="form-label">Paper Title</label><input class="form-input" id="m1" placeholder="Full title..."/></div>
+      <div class="form-group"><label class="form-label">Authors & Journal</label><input class="form-input" id="m2" placeholder="Smith J et al. (2023) · Nature"/></div>
+      <div class="form-group"><label class="form-label">Category Tag</label><input class="form-input" id="m3" placeholder="MASLD, HRV, ML..."/></div>`
+    },
+    dataset:{title:'🧪 Add Dataset',html:`
+      <div class="form-group"><label class="form-label">Dataset Name</label><input class="form-input" id="m1" placeholder="e.g. MIMIC-III..."/></div>
+      <div class="form-group"><label class="form-label">Source / URL</label><input class="form-input" id="m2" placeholder="physionet.org/..."/></div>`
+    },
+    experiment:{title:'🤖 Log Experiment',html:`
+      <div class="form-group"><label class="form-label">Experiment Name</label><input class="form-input" id="m1" placeholder="e.g. RF Stage 1 — WESAD HRV"/></div>
+      <div class="fg2">
+        <div class="form-group"><label class="form-label">Model</label><input class="form-input" id="m2" placeholder="RandomForest"/></div>
+        <div class="form-group"><label class="form-label">AUC / Accuracy</label><input class="form-input" id="m3" placeholder="0.84"/></div>
+      </div>
+      <div class="form-group"><label class="form-label">Notes</label><textarea class="form-input" id="m4" placeholder="Features, findings, next steps..."></textarea></div>`
+    },
+  };
+
+  const cfg=configs[type];
+  if(!cfg)return;
+  document.getElementById('moTitle').textContent=cfg.title;
+  document.getElementById('moBody').innerHTML=cfg.html;
+  document.getElementById('mo').classList.add('active');
+
+  // Pre-fill edit folder
+  if(type==='editFolder'&&arg){
+    _moEditFolderId=arg;
+    const f=state.paperFolders.find(x=>x.id===arg);
+    if(f){
+      document.getElementById('m1').value=f.name;
+      document.getElementById('m2').value=f.desc||'';
+      _moSelColor=f.color;
+      // Update swatch selection
+      document.querySelectorAll('.fcs').forEach(s=>{
+        s.classList.toggle('sel',s.style.background===f.color||s.getAttribute('style').includes(f.color));
+      });
+    }
+  }
+  if(type==='moveToFolder'&&arg){_moMovePaperId=arg;}
+
+  setTimeout(()=>document.getElementById('m1')?.focus(),80);
+}
+
+function selectColor(c,el){
+  _moSelColor=c;
+  document.querySelectorAll('.fcs').forEach(s=>s.classList.remove('sel'));
+  el.classList.add('sel');
+}
+
+function closeMo(){document.getElementById('mo').classList.remove('active');}
+function closeMoIf(e){if(e.target===document.getElementById('mo'))closeMo();}
+
+function confirmMo(){
+  const v=id=>(document.getElementById(id)?.value||'').trim();
+  if(state.moType==='newFolder'){
+    if(!v('m1'))return;
+    state.paperFolders.push({id:'f'+Date.now(),name:v('m1'),desc:v('m2'),color:_moSelColor||FOLDER_COLORS[0]});
+    showToast('📁','Folder created');
+  }else if(state.moType==='editFolder'&&_moEditFolderId){
+    const f=state.paperFolders.find(x=>x.id===_moEditFolderId);
+    if(f){f.name=v('m1')||f.name;f.desc=v('m2');f.color=_moSelColor||f.color;}
+    showToast('✏️','Folder updated');
+  }else if(state.moType==='manualPaper'){
+    if(!v('m1'))return;
+    const id='p'+Date.now();
+    const tags=v('m5').split(',').map(t=>t.trim()).filter(Boolean);
+    const folderId=v('m6')||state.currentFolderId||null;
+    const paper={id,title:v('m1'),authors:v('m2'),year:v('m3'),journal:v('m4'),tags,folderId,pdfBytes:null,pdfName:null,done:false,annotation:{author:v('m2'),title:v('m1'),abstract:'',methods:'',results:'',conclusion:'',summary:'',relevance:'',tasks:{}}};
+    ANN_TASKS.forEach(t=>{paper.annotation.tasks[t.id]=false;});
+    state.myPapers.push(paper);
+    showToast('📄','Paper added');
+  }else if(state.moType==='moveToFolder'&&_moMovePaperId){
+    const p=state.myPapers.find(x=>x.id===_moMovePaperId);
+    if(p){p.folderId=v('m1')||null;}
+    showToast('📁','Paper moved');
+  }else if(state.moType==='reading'){
+    if(!v('m1'))return;
+    state.readingList.push({title:v('m1'),authors:v('m2'),journal:'',tags:[v('m3')||'Other'],priority:'medium',read:false});
+    showToast('📖','Added to reading list');
+  }else if(state.moType==='dataset'){
+    if(!v('m1'))return;
+    state.datasets.push(v('m1'));showToast('🧪','Dataset added');
+  }else if(state.moType==='experiment'){
+    if(!v('m1'))return;
+    state.experiments.push({name:v('m1'),model:v('m2'),accuracy:v('m3'),notes:v('m4')||'',date:new Date().toLocaleDateString()});
+    showToast('🤖','Experiment logged');
+  }
+  save();closeMo();renderAll();
+}
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){closeMo();closeFullscreen();}
+  if(e.key==='Enter'&&document.getElementById('mo').classList.contains('active')&&document.activeElement.tagName!=='TEXTAREA'&&document.activeElement.tagName!=='SELECT')confirmMo();
+});
+
+// ─── FULLSCREEN PDF ───────────────────────────
+function openFullscreen(){
+  const paper=state.myPapers.find(p=>p.id===state.currentPaperId);
+  if(!paper||!paper.pdfBytes){showToast('⚠️','No PDF to view fullscreen');return;}
+  document.getElementById('fsPdfTitle').textContent=paper.title||'PDF';
+  const body=document.getElementById('fsPdfBody');
+  // Reuse blob URL or create new
+  let url=_currentBlobUrl;
+  if(!url){
+    try{
+      const base64=paper.pdfBytes.split(',')[1];
+      const byteChars=atob(base64);
+      const byteArr=new Uint8Array(byteChars.length);
+      for(let i=0;i<byteChars.length;i++)byteArr[i]=byteChars.charCodeAt(i);
+      const blob=new Blob([byteArr],{type:'application/pdf'});
+      url=URL.createObjectURL(blob);
+      _currentBlobUrl=url;
+    }catch(e){showToast('⚠️','Could not open PDF');return;}
+  }
+  body.innerHTML=`<iframe src="${url}" title="${paper.title||'PDF'}" style="position:absolute;inset:0;width:100%;height:100%;border:none;display:block;"></iframe>`;
+  document.getElementById('fsOverlay').classList.add('active');
+}
+function closeFullscreen(){
+  document.getElementById('fsOverlay').classList.remove('active');
+  document.getElementById('fsPdfBody').innerHTML='';
+}
+
+// ─── DOCUMENT EDITOR ─────────────────────────
+(function initDoc(){
+  // Load saved doc content
+  try{
+    const saved=localStorage.getItem('mphil_doc');
+    if(saved){document.getElementById('docEditor').innerHTML=saved;}
+  }catch(e){}
+  updateDocStatus();
+})();
+
+function docExec(cmd,val){
+  document.getElementById('docEditor').focus();
+  document.execCommand(cmd,false,val||null);
+  updateDocStatus();
+}
+function docHeading(n){
+  document.getElementById('docEditor').focus();
+  document.execCommand('formatBlock',false,'h'+n);
+}
+function docKeydown(e){
+  if(e.key==='Tab'){e.preventDefault();document.execCommand('insertHTML',false,'&nbsp;&nbsp;&nbsp;&nbsp;');}
+}
+function docChanged(){updateDocStatus();saveDocContent();}
+function saveDocContent(){
+  try{
+    localStorage.setItem('mphil_doc',document.getElementById('docEditor').innerHTML);
+    document.getElementById('docSaveStatus').textContent='Saved ✓';
+    setTimeout(()=>{const el=document.getElementById('docSaveStatus');if(el)el.textContent='';},2000);
+  }catch(e){}
+  updateDocStatus();
+}
+function updateDocStatus(){
+  const el=document.getElementById('docEditor');
+  if(!el)return;
+  const text=el.innerText||'';
+  const words=text.trim()?text.trim().split(/\s+/).length:0;
+  const wc=document.getElementById('docWordCount');
+  const cc=document.getElementById('docCharCount');
+  if(wc)wc.textContent='Words: '+words;
+  if(cc)cc.textContent='Characters: '+text.replace(/\n/g,'').length;
+}
+function printDoc(){
+  const content=document.getElementById('docEditor').innerHTML;
+  const w=window.open('','_blank');
+  w.document.write(`<!DOCTYPE html><html><head><title>Document</title><style>body{font-family:Georgia,serif;font-size:13px;line-height:1.85;max-width:760px;margin:60px auto;padding:0 72px;color:#1a1a2e;}h1,h2,h3{color:#1a1a2e;}@media print{body{margin:20px auto;}}</style></head><body>${content}</body></html>`);
+  w.document.close();w.focus();setTimeout(()=>w.print(),300);
+}
+function clearDoc(){
+  if(!confirm('Clear document? This cannot be undone.'))return;
+  document.getElementById('docEditor').innerHTML='';
+  saveDocContent();showToast('🗒','Document cleared');
+}
+
+// ─── SPREADSHEET ─────────────────────────────
+const SHEET_ROWS=30,SHEET_COLS=12;
+let sheetData=[]; // array of sheets: each is {cells: [[{v,b,i,a,bg},...]], name}
+let sheetIdx=0;
+let selCell={r:0,c:0};
+let selStart=null; // for range selection
+
+function initSheet(){
+  try{
+    const saved=localStorage.getItem('mphil_sheets');
+    if(saved){sheetData=JSON.parse(saved);return;}
+  }catch(e){}
+  sheetData=[
+    {name:'Sheet 1',cells:makeBlankSheet()},
+    {name:'Sheet 2',cells:makeBlankSheet()},
+    {name:'Sheet 3',cells:makeBlankSheet()},
+  ];
+}
+function makeBlankSheet(){
+  return Array.from({length:SHEET_ROWS},()=>Array.from({length:SHEET_COLS},()=>({v:'',b:false,i:false,a:'left',bg:''})));
+}
+function ensureSheetSize(cells){
+  while(cells.length<SHEET_ROWS)cells.push(Array.from({length:SHEET_COLS},()=>({v:'',b:false,i:false,a:'left',bg:''})));
+  cells.forEach(row=>{while(row.length<SHEET_COLS)row.push({v:'',b:false,i:false,a:'left',bg:''});});
+}
+
+function colLabel(i){let s='';i++;while(i>0){s=String.fromCharCode(64+(i%26||26))+s;i=Math.floor((i-1)/26);}return s;}
+
+function renderSheet(){
+  const sheet=sheetData[sheetIdx];
+  ensureSheetSize(sheet.cells);
+  const cols=sheet.cells[0].length;
+  const rows=sheet.cells.length;
+  let html=`<thead><tr><th class="row-header"></th>`;
+  for(let c=0;c<cols;c++)html+=`<th>${colLabel(c)}</th>`;
+  html+=`</tr></thead><tbody>`;
+  for(let r=0;r<rows;r++){
+    html+=`<tr><td class="row-num">${r+1}</td>`;
+    for(let c=0;c<cols;c++){
+      const cell=sheet.cells[r][c];
+      const isSel=(r===selCell.r&&c===selCell.c);
+      const bg=cell.bg?`background:${cell.bg};`:'';
+      const style=`${bg}text-align:${cell.a||'left'};${cell.b?'font-weight:bold;':''}${cell.i?'font-style:italic;':''}`;
+      html+=`<td class="${isSel?'selected':''}" onclick="selectCell(${r},${c},event)" ondblclick="startEdit(${r},${c})" style="${style}">
+        <input class="sheet-cell-input" id="sc_${r}_${c}" value="${esc(cell.v||'')}"
+          onfocus="selectCell(${r},${c},event)" onblur="commitCell(${r},${c},this.value)"
+          onkeydown="cellKey(event,${r},${c})" style="${style}">
+      </td>`;
+    }
+    html+=`</tr>`;
+  }
+  html+=`</tbody>`;
+  document.getElementById('sheetTable').innerHTML=html;
+  updateSheetTabs();
+  updateFormulaBar();
+}
+
+function selectCell(r,c,e){
+  selCell={r,c};
+  updateFormulaBar();
+  // Re-render just classes is complex; re-render whole sheet but debounced
+  renderSheet();
+  const inp=document.getElementById(`sc_${r}_${c}`);
+  if(inp&&document.activeElement!==inp)inp.focus();
+}
+function startEdit(r,c){
+  const inp=document.getElementById(`sc_${r}_${c}`);
+  if(inp){inp.select();}
+}
+function commitCell(r,c,val){
+  const sheet=sheetData[sheetIdx];
+  ensureSheetSize(sheet.cells);
+  sheet.cells[r][c].v=val;
+  saveSheetState();
+  updateFormulaBar();
+}
+function cellKey(e,r,c){
+  const sheet=sheetData[sheetIdx];
+  const rows=sheet.cells.length,cols=sheet.cells[0].length;
+  if(e.key==='Enter'){e.preventDefault();if(r+1<rows)selectCell(r+1,c,e);}
+  else if(e.key==='Tab'){e.preventDefault();if(c+1<cols)selectCell(r,c+1,e);else if(r+1<rows)selectCell(r+1,0,e);}
+  else if(e.key==='ArrowDown'&&!e.shiftKey){commitCell(r,c,e.target.value);if(r+1<rows)selectCell(r+1,c,e);}
+  else if(e.key==='ArrowUp'&&!e.shiftKey){commitCell(r,c,e.target.value);if(r>0)selectCell(r-1,c,e);}
+  else if(e.key==='ArrowRight'&&!e.shiftKey){commitCell(r,c,e.target.value);if(c+1<cols)selectCell(r,c+1,e);}
+  else if(e.key==='ArrowLeft'&&!e.shiftKey){commitCell(r,c,e.target.value);if(c>0)selectCell(r,c-1,e);}
+  else if(e.key==='Delete'||e.key==='Backspace'){/* allow */}
+}
+function updateFormulaBar(){
+  const sheet=sheetData[sheetIdx];
+  ensureSheetSize(sheet.cells);
+  const {r,c}=selCell;
+  const ref=document.getElementById('sheetCellRef');
+  const fb=document.getElementById('sheetFormulaBar');
+  if(ref)ref.value=colLabel(c)+(r+1);
+  if(fb)fb.value=(sheet.cells[r]&&sheet.cells[r][c])?sheet.cells[r][c].v:'';
+}
+function sheetFormulaInput(val){
+  const sheet=sheetData[sheetIdx];
+  ensureSheetSize(sheet.cells);
+  const {r,c}=selCell;
+  sheet.cells[r][c].v=val;
+  const inp=document.getElementById(`sc_${r}_${c}`);
+  if(inp)inp.value=val;
+  saveSheetState();
+}
+function sheetFormulaKey(e){if(e.key==='Enter'){commitCell(selCell.r,selCell.c,e.target.value);renderSheet();}}
+
+function sheetBold(){applySheetFmt(c=>{c.b=!c.b;});renderSheet();}
+function sheetItalic(){applySheetFmt(c=>{c.i=!c.i;});renderSheet();}
+function sheetAlign(a){applySheetFmt(c=>{c.a=a;});renderSheet();}
+function sheetCellColor(bg){applySheetFmt(c=>{c.bg=bg;});document.getElementById('sheetColorPicker').value='';renderSheet();}
+function applySheetFmt(fn){
+  const sheet=sheetData[sheetIdx];
+  ensureSheetSize(sheet.cells);
+  const {r,c}=selCell;
+  fn(sheet.cells[r][c]);
+  saveSheetState();
+}
+
+function addSheetRow(){const sheet=sheetData[sheetIdx];sheet.cells.push(Array.from({length:sheet.cells[0].length},()=>({v:'',b:false,i:false,a:'left',bg:''})));saveSheetState();renderSheet();showToast('📊','Row added');}
+function addSheetCol(){const sheet=sheetData[sheetIdx];sheet.cells.forEach(row=>row.push({v:'',b:false,i:false,a:'left',bg:''}));saveSheetState();renderSheet();showToast('📊','Column added');}
+function deleteSheetRow(){
+  const sheet=sheetData[sheetIdx];
+  if(sheet.cells.length<=1)return;
+  sheet.cells.splice(selCell.r,1);
+  selCell.r=Math.max(0,selCell.r-1);
+  saveSheetState();renderSheet();showToast('🗑','Row deleted');
+}
+function deleteSheetCol(){
+  const sheet=sheetData[sheetIdx];
+  if(sheet.cells[0].length<=1)return;
+  sheet.cells.forEach(row=>row.splice(selCell.c,1));
+  selCell.c=Math.max(0,selCell.c-1);
+  saveSheetState();renderSheet();showToast('🗑','Column deleted');
+}
+
+function switchSheet(i){sheetIdx=i;selCell={r:0,c:0};renderSheet();}
+function addSheet(){
+  const n=sheetData.length+1;
+  sheetData.push({name:'Sheet '+n,cells:makeBlankSheet()});
+  // Add tab
+  const tabBar=document.querySelector('.sheet-tabs');
+  const newTab=document.createElement('div');
+  newTab.className='sheet-tab';newTab.id='sheetTab'+(n-1);
+  newTab.textContent='Sheet '+n;
+  newTab.onclick=()=>switchSheet(n-1);
+  tabBar.insertBefore(newTab,tabBar.lastElementChild);
+  switchSheet(n-1);saveSheetState();
+}
+function updateSheetTabs(){
+  sheetData.forEach((s,i)=>{
+    const el=document.getElementById('sheetTab'+i);
+    if(el){el.className='sheet-tab'+(i===sheetIdx?' active':'');el.textContent=s.name;}
+  });
+}
+function saveSheetState(){
+  try{localStorage.setItem('mphil_sheets',JSON.stringify(sheetData));}catch(e){showToast('⚠️','Save failed — storage full');}
+  const ss=document.getElementById('sheetStatus');
+  if(ss){ss.textContent='Saved ✓';setTimeout(()=>{if(ss)ss.textContent='Ready';},1800);}
+}
+function clearSheet(){
+  if(!confirm('Clear this sheet? This cannot be undone.'))return;
+  sheetData[sheetIdx].cells=makeBlankSheet();
+  saveSheetState();renderSheet();showToast('🗑','Sheet cleared');
+}
+function exportSheetCSV(){
+  const sheet=sheetData[sheetIdx];
+  const csv=sheet.cells.map(row=>row.map(c=>c.v.includes(',')?`"${c.v}"`:c.v).join(',')).join('\n');
+  const blob=new Blob([csv],{type:'text/csv'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download=(sheet.name||'Sheet').replace(/\s/g,'_')+'.csv';
+  a.click();URL.revokeObjectURL(a.href);showToast('⬇','CSV exported');
+}
+
+initSheet();
+setTimeout(()=>{if(document.getElementById('page-spreadsheet').classList.contains('active'))renderSheet();},50);
+
+// ─── TOAST ───────────────────────────────────
+let _tt;
+function showToast(icon,msg){
+  document.getElementById('toastIcon').textContent=icon;
+  document.getElementById('toastMsg').textContent=msg;
+  const t=document.getElementById('toast');
+  t.classList.add('show');clearTimeout(_tt);
+  _tt=setTimeout(()=>t.classList.remove('show'),2400);
+}
+
+// ─── INIT ────────────────────────────────────
+loadState();
+loadPdfs();
+renderAll();
+bindDropZone();
+</script>
+</body>
+</html>
